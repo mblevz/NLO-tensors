@@ -5,12 +5,16 @@ version = "0.1.0"
 
 [deps]
 AutoBZCore = "66bd3e16-1600-45cf-8f55-0b550710682b"
+HCubature = "19dc6840-f33b-545b-b366-655c7e3ffd49"
+Integrals = "de52edbc-65ea-441a-8357-d3a637375a31"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [compat]
 AutoBZCore = "0.4.1"
+HCubature = "1.7.0"
+Integrals = "4.7.1"
 LinearAlgebra = "1.11.0"
 StaticArrays = "1.9.15"
 Test = "1.11.0"
