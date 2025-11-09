@@ -1,0 +1,16 @@
+name = "Photocurrents"
+uuid = "4610f231-f733-43ba-8cdd-3b362dccb062"
+authors = ["Rodrigo Arrieta Candia <riarrieta@uc.cl>"]
+version = "0.1.0"
+
+[deps]
+AutoBZCore = "66bd3e16-1600-45cf-8f55-0b550710682b"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[compat]
+AutoBZCore = "0.4.1"
+LinearAlgebra = "1.11.0"
+StaticArrays = "1.9.15"
+Test = "1.11.0"
