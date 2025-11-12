@@ -16,6 +16,6 @@ function check_hamiltonian(get_hamiltonian; period=2π, dim=3)
         # check periodicity of eigenvalues
         eigD1, _ = eigen(M1)
         eigD2, _ = eigen(M2)
-        @assert all(isapprox.(eigD1, eigD2)) "Eigenvalues are not periodic"
+        @assert all(isapprox.(eigD1, eigD2)) "Eigenvalues are not periodic with period $period"
     end
 end
