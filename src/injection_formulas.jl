@@ -46,6 +46,8 @@ function injection_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             vmmx,vmmy,vmmz = vterm(evm,evm,dHdkx,dHdky,dHdkz)
             enm = en - em
             f = fterm(en, em, Efermi)
+            iszero(f) && continue  # skip if fterm is zero
+
             Δx =  vnnx - vmmx
             Δy =  vnny - vmmy
             Δz =  vnnz - vmmz
@@ -55,15 +57,53 @@ function injection_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             βz = f * Δz * (rx*conj(ry) - ry*conj(rx))
 
             β = βx + βy + βz  # trace
-            lorentzian!(result,ωvec,β,enm,eps)
+            lorentzian!(result,ωvec,β,-enm,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result,ωvec,conj(β),-enm,eps)
+            lorentzian!(result,ωvec,conj(β),enm,eps)
         end
     end
     return result
 end
-
 function get_injection_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     integrand(k) = injection_integrand(k, get_hamiltonian, ωvec, Efermi, eps)
+    return integrand
+end
+
+function injection_integrand_xu(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
+    Hk, dHdkx, dHdky, dHdkz = get_hamiltonian(k)
+
+    Ne = size(Hk, 1)  # number of bands
+    eigD, eigV = eigen(Hk)
+    result = zeros(ComplexF64, size(ωvec))
+    # triangular loops over bands
+    for n in 1:Ne
+        en = eigD[n]
+        evn = eigV[:, n]
+        vnnx,vnny,vnnz = vterm(evn,evn,dHdkx,dHdky,dHdkz)
+        for m in (n+1):Ne
+            em = eigD[m]
+            evm = eigV[:, m]
+            vmmx,vmmy,vmmz = vterm(evm,evm,dHdkx,dHdky,dHdkz)
+
+            enm = en - em
+            f = fterm(en, em, Efermi)
+            iszero(f) && continue  # skip if fterm is zero
+
+            Δx =  vnnx - vmmx
+            Δy =  vnny - vmmy
+            Δz =  vnnz - vmmz
+            rx, ry, rz = rterm(en, em, evn, evm, dHdkx, dHdky, dHdkz) 
+
+            # σ tensor
+            σ_x_yx = f * Δx * (conj(rx)*ry - conj(ry)*rx)
+            lorentzian!(result,ωvec,σ_x_yx,-enm,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result,ωvec,conj(σ_x_yx),enm,eps)
+        end
+    end
+    return result
+end
+function get_injection_integrand_xu(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
+    integrand(k) = injection_integrand_xu(k, get_hamiltonian, ωvec, Efermi, eps)
     return integrand
 end
