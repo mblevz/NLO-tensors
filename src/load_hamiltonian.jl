@@ -124,41 +124,51 @@ end
     buildHk(R, HR, wtR, wc, nw, nR, kpt, alatt, blatt)
 
 Build Hamiltonian matrix Hk and its derivatives at k-point kpt.
-Returns Hk, dHdkx, dHdky, dHdkz, and d2Hdk2.
+Returns Hk, dHdkx, dHdky, dHdkz.
 """
-function buildHk(kpt; R, HR, wtR, wc, nw::Val{NW}, nR::Val{NR}, alatt, blatt) where {NW, NR}
-    Hk = @MMatrix zeros(ComplexF64,NW,NW)    
-    dHdkx = @MMatrix zeros(ComplexF64,NW,NW) 
-    dHdky = @MMatrix zeros(ComplexF64,NW,NW)
-    dHdkz = @MMatrix zeros(ComplexF64,NW,NW)
+function buildHk(kpt; aRmat, superHR, wcdiff, nw::Val{NW}, blatt) where {NW}
     bk = blatt*kpt   # from fractional coordinates to cartesian, svector
-    for iR in 1:NR
-        @inbounds aRvec = @views alatt*R[:,iR]  # svector
-        for j in 1:NW
-            @inbounds for i in 1:j   # upper triangular loop
-                wcdiff = wc[:,j] - wc[:,i]   # svector
-                aR = wcdiff + aRvec
-                kdotR = dot(aR, bk)
-                phase = exp(1im * kdotR)
-                
-                Hkij = wtR[iR] * HR[i,j,iR] * phase
-                dHdkxij = 1im * wtR[iR] * aR[1] * HR[i,j,iR] * phase
-                dHdkyij = 1im * wtR[iR] * aR[2] * HR[i,j,iR] * phase
-                dHdkzij = 1im * wtR[iR] * aR[3] * HR[i,j,iR] * phase
-                Hk[i,j]    += Hkij
-                dHdkx[i,j] += dHdkxij
-                dHdky[i,j] += dHdkyij
-                dHdkz[i,j] += dHdkzij
-            end
-        end
-    end
-    # Round to remove numerical noise (equivalent to MATLAB's roundn)
-    Hk = round.(Hk,digits=10)       |> Hermitian
-    dHdkx = round.(dHdkx,digits=10) |> Hermitian
-    dHdky = round.(dHdky,digits=10) |> Hermitian
-    dHdkz = round.(dHdkz,digits=10) |> Hermitian
-    return Hk, dHdkx, dHdky, dHdkz
-    #return Hermitian(Hk), Hermitian(dHdkx), Hermitian(dHdky), Hermitian(dHdkz)
+    kdotR = aRmat * bk  # vector nR
+    phase = @. exp(1im * kdotR)  # vector nR
+
+    # Hk_vec .= HR_new * phase, size(Hk_vec) = (NW^2)
+    #= Hk_vec = LinearAlgebra.BLAS.gemv('N', 1.0+0.0im, HR_new, phase) 
+    dHdkx_vec = LinearAlgebra.BLAS.gemv('N', 1.0+0.0im, HRx, phase) 
+    dHdky_vec = LinearAlgebra.BLAS.gemv('N', 1.0+0.0im, HRy, phase) 
+    dHdkz_vec = LinearAlgebra.BLAS.gemv('N', 1.0+0.0im, HRz, phase) =# 
+    # perform discrete Fourier transform for all together,
+    # which boils down to a single matrix-vector multiplication: 
+    # superH = superHR * phase
+    superH = LinearAlgebra.BLAS.gemv('N', 1.0+0.0im, superHR, phase)
+    Hk_vec = @view superH[1:NW^2]
+    dHdkx_vec = @view superH[NW^2+1:2*NW^2]
+    dHdky_vec = @view superH[2*NW^2+1:3*NW^2]
+    dHdkz_vec = @view superH[3*NW^2+1:4*NW^2]
+
+    kdotw = wcdiff * bk  # vector NW^2
+    phase_wc = @. exp(1im * kdotw)  # matrix NW^2 x 3
+
+    # use product rule for derivatives
+    #= for i in 1:NW^2
+        dHdkx_vec[i] = phase_wc[i] * (dHdkx_vec[i] + 1im*wcdiff[i,1]*Hk_vec[i])
+        dHdky_vec[i] = phase_wc[i] * (dHdky_vec[i] + 1im*wcdiff[i,2]*Hk_vec[i])
+        dHdkz_vec[i] = phase_wc[i] * (dHdkz_vec[i] + 1im*wcdiff[i,3]*Hk_vec[i])
+        # correct Hk phase
+        Hk_vec[i] *= phase_wc[i]
+    end =#
+    wx = view(wcdiff, :, 1)
+    wy = view(wcdiff, :, 2)
+    wz = view(wcdiff, :, 3)
+    @. dHdkx_vec = phase_wc * (dHdkx_vec + 1im*wx*Hk_vec)
+    @. dHdky_vec = phase_wc * (dHdky_vec + 1im*wy*Hk_vec)
+    @. dHdkz_vec = phase_wc * (dHdkz_vec + 1im*wz*Hk_vec)
+    Hk_vec .*= phase_wc
+
+    Hk::Matrix{ComplexF64} = reshape(Hk_vec, NW, NW)
+    dHdkx::Matrix{ComplexF64} = reshape(dHdkx_vec, NW, NW)
+    dHdky::Matrix{ComplexF64} = reshape(dHdky_vec, NW, NW)
+    dHdkz::Matrix{ComplexF64} = reshape(dHdkz_vec, NW, NW)
+    return Hermitian(Hk), Hermitian(dHdkx), Hermitian(dHdky), Hermitian(dHdkz)
 end
 
 function get_dft_hamiltonian_function(seedname_folder)
@@ -167,7 +177,7 @@ function get_dft_hamiltonian_function(seedname_folder)
     # get data
     R, HR, wtR, wc, nw, nR = getwanhr(seedname_file)
     alatt, blatt = readlattice(poscar_file)
-    # reformat data
+    # reformat data to pass from Matlab ordering to Julia ordering
     hdata = (R=permutedims(R), 
              HR=permutedims(HR, (2,3,1)), 
              wtR=wtR, 
@@ -177,6 +187,39 @@ function get_dft_hamiltonian_function(seedname_folder)
              alatt=SMatrix{3,3}(permutedims(alatt)), 
              blatt=SMatrix{3,3}(permutedims(blatt))
              )
-    get_hamiltonian(kpt) = buildHk(kpt; hdata...)
+
+    ## reformat data again for better optimization
+    aRmat = hdata.alatt*hdata.R |> transpose |> collect;  # matrix nR x 3
+
+    HR_new = deepcopy(hdata.HR)
+    HRx = deepcopy(HR_new)
+    HRy = deepcopy(HR_new)
+    HRz = deepcopy(HR_new)
+    for i in 1:nR
+        HR_new[:, :, i] *= wtR[i]
+        HRx[:, :, i] .*= wtR[i] * 1im * aRmat[i, 1]
+        HRy[:, :, i] .*= wtR[i] * 1im * aRmat[i, 2]
+        HRz[:, :, i] .*= wtR[i] * 1im * aRmat[i, 3]
+    end
+    HR_new = reshape(HR_new, :, nR)  # matrix NW^2 x nR
+    HRx = reshape(HRx, :, nR)  # matrix NW^2 x nR
+    HRy = reshape(HRy, :, nR)  # matrix NW^2 x nR
+    HRz = reshape(HRz, :, nR)  # matrix NW^2 x nR
+    # stack all together
+    superHR = vcat(HR_new, HRx, HRy, HRz)  # matrix 4*NW^2 x nR
+
+    wcdiff = zeros(nw, nw, 3)
+    for j in 1:nw, i in 1:nw
+        wcdiff[j, i, :] = transpose(hdata.wc[:,i] - hdata.wc[:,j])
+    end
+    wcdiff = reshape(wcdiff, nw^2, 3)  # matrix NW^2 x 3
+
+    hdata_opt = (aRmat=aRmat, 
+                superHR=superHR,
+                wcdiff=wcdiff, 
+                nw=Val(nw), 
+                blatt=SMatrix{3,3}(permutedims(blatt))
+                )
+    get_hamiltonian(kpt) = buildHk(kpt; hdata_opt...)
     return get_hamiltonian, nw
 end
