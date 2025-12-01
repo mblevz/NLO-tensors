@@ -165,7 +165,7 @@ function buildHk(kpt; bff, aRmat, HR, HR_zeroidx, Kder, wcdiff, nw::Val{NW}, bla
     return Hermitian(bff.Hk), Hermitian(bff.dHdkx), Hermitian(bff.dHdky), Hermitian(bff.dHdkz)
 end
 
-function get_dft_hamiltonian_function(seedname_folder)
+function get_dft_hamiltonian_data(seedname_folder)
     seedname_file = joinpath(seedname_folder, "wannier90")
     poscar_file = joinpath(seedname_folder, "POSCAR")
     # get data
@@ -285,7 +285,11 @@ function get_dft_hamiltonian_function(seedname_folder)
             blatt=SMatrix{3,3}(permutedims(blatt)),
             bff=bff
             )
+    return hdata_opt, nw
+end
 
+function get_dft_hamiltonian_function(seedname_folder)
+    hdata_opt, nw = get_dft_hamiltonian_data(seedname_folder)
     get_hamiltonian(kpt) = buildHk(kpt; hdata_opt...)
     return get_hamiltonian, nw
 end

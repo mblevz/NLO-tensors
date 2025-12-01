@@ -107,3 +107,30 @@ function get_injection_integrand_xu(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     integrand(k) = injection_integrand_xu(k, get_hamiltonian, ωvec, Efermi, eps)
     return integrand
 end
+
+function jointdos_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
+    Hk, dHdkx, dHdky, dHdkz = get_hamiltonian(k)
+
+    Ne = size(Hk, 1)  # number of bands
+    eigD, eigV = eigen(Hk)
+    result = zeros(Float64, size(ωvec))
+    # triangular loops over bands
+    for n in 1:Ne
+        en = eigD[n]
+        for m in (n+1):Ne
+            em = eigD[m]
+            f = fterm(en, em, Efermi)
+            iszero(f) && continue  # skip if fterm is zero
+            enm = en - em
+
+            lorentzian!(result,ωvec,f,-enm,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result,ωvec,-f,enm,eps)
+        end
+    end
+    return result
+end
+function get_jointdos_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
+    integrand(k) = jointdos_integrand(k, get_hamiltonian, ωvec, Efermi, eps)
+    return integrand
+end
