@@ -3,7 +3,8 @@ using StaticArrays
 using LinearAlgebra
 import Photocurrents as pc
 
-seedname = "/home/rodrigo/Descargas/NLO conductivity - Velocity gauge - DFT outputs/MoS2 DFT ouputs/"
+#seedname = "/home/rodrigo/Descargas/NLO conductivity - Velocity gauge - DFT outputs/MoS2 DFT ouputs/"
+seedname = "/home/rodrigo/Descargas/PbTaSe2_DFT/"
 
 # Check that hamiltonian is working correctly
 
