@@ -1,3 +1,4 @@
+using MKL
 using Plots
 using LinearAlgebra
 using Revise
@@ -227,4 +228,44 @@ println("Sparsity of HR matrix: $sparsity")
 # Profile buildHk_opt
 # ============================================================================
 @profview (for i = 1:1000; buildHk_opt(kpt); end)
+
+##
+using MKL
+using LinearAlgebra, BenchmarkTools
+
+# Problem dimensions similar to Wannier calculations
+NW  = 30                    # feels realistic
+nR  = 3000                   # number of R-vectors
+M   = NW^2                  # HR rows
+K   = nR                    # HR columns
+N   = 4                     # 4 columns in super_phase
+
+# Allocate contiguous matrices
+A = randn(ComplexF64, M, K)
+B = randn(ComplexF64, K, N)
+C1 = zeros(ComplexF64, M, N)   # for GEMM
+C2 = zeros(ComplexF64, M, N)   # for 4×GEMV
+
+println("Shapes:")
+println("A: $(size(A)), B: $(size(B)), C: $(size(C1))")
+
+# --------------------------
+# GEMM benchmark
+# --------------------------
+println("\nBenchmark GEMM:")
+t_gemm = @belapsed mul!($C1, $A, $B)
+println("GEMM time: ", t_gemm, " seconds")
+
+# --------------------------
+# 4 × GEMV benchmark
+# --------------------------
+println("\nBenchmark 4×GEMV:")
+t_gemv = @belapsed begin
+    @inbounds for j in 1:4
+        mul!(view($C2, :, j), $A, view($B, :, j))
+    end
+end
+println("4×GEMV time: ", t_gemv, " seconds")
+
+println("\nSpeedup GEMV/GEMM = ", t_gemv / t_gemm)
 

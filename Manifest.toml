@@ -2,7 +2,7 @@
 
 julia_version = "1.11.6"
 manifest_format = "2.0"
-project_hash = "0c8ed9721429da6bb793bf87bf7e03e2b947615e"
+project_hash = "adfc3d69c868632f79a59c20927d52d0db09bb44"
 
 [[deps.ADTypes]]
 git-tree-sha1 = "27cecae79e5cc9935255f90c53bb831cc3c870d7"
@@ -523,6 +523,12 @@ weakdeps = ["FillArrays"]
 
     [deps.LowRankMatrices.extensions]
     LowRankMatricesFillArraysExt = "FillArrays"
+
+[[deps.MKL]]
+deps = ["Artifacts", "Libdl", "LinearAlgebra", "Logging", "MKL_jll"]
+git-tree-sha1 = "fc3df8a0c3447fefe3607e5576de8c69ec6800ea"
+uuid = "33e6dc65-8f57-5167-99aa-e5a354878fb2"
+version = "0.9.0"
 
 [[deps.MKL_jll]]
 deps = ["Artifacts", "IntelOpenMP_jll", "JLLWrappers", "LazyArtifacts", "Libdl", "oneTBB_jll"]
