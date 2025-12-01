@@ -123,7 +123,7 @@ end
 # filter matrices
 aRmat_new = aRmat[unique_Rindices, :]
 
-HR_zeroidx = @MMatrix zeros(ComplexF64, nw, nw)
+HR_zeroidx = zeros(ComplexF64, nw, nw)
 HR_zeroidx .= reshape(HR_new[:,zero_Rindex], nw, nw)
 HR_new_new = HR_new[:, unique_Rindices]
 
@@ -139,10 +139,10 @@ bff = (
     super_phase = zeros(ComplexF64, length(unique_Rindices), 4),
     superH = zeros(ComplexF64, nw^2, 4),
     phase_wc = zeros(ComplexF64, nw, nw),
-    Hk = @MMatrix(zeros(ComplexF64, nw, nw)),
-    dHdkx = @MMatrix(zeros(ComplexF64, nw, nw)),
-    dHdky = @MMatrix(zeros(ComplexF64, nw, nw)),
-    dHdkz = @MMatrix(zeros(ComplexF64, nw, nw))
+    Hk = (zeros(ComplexF64, nw, nw)),
+    dHdkx = (zeros(ComplexF64, nw, nw)),
+    dHdky = (zeros(ComplexF64, nw, nw)),
+    dHdkz = (zeros(ComplexF64, nw, nw))
 )
 
 hdata_opt_opt = (aRmat=aRmat_new, 

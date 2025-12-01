@@ -9,15 +9,15 @@ Build Hamiltonian matrix Hk and its derivatives at k-point kpt.
 Returns Hk, dHdkx, dHdky, dHdkz, and d2Hdk2.
 """
 function buildHk_oldversion(kpt; R, HR, wtR, wc, nw::Val{NW}, nR::Val{NR}, alatt, blatt) where {NW, NR}
-    Hk = @MMatrix zeros(ComplexF64,NW,NW)    
-    dHdkx = @MMatrix zeros(ComplexF64,NW,NW) 
-    dHdky = @MMatrix zeros(ComplexF64,NW,NW)
-    dHdkz = @MMatrix zeros(ComplexF64,NW,NW)
+    Hk = zeros(ComplexF64,NW,NW)    
+    dHdkx = zeros(ComplexF64,NW,NW) 
+    dHdky = zeros(ComplexF64,NW,NW)
+    dHdkz = zeros(ComplexF64,NW,NW)
     bk = blatt*kpt   # from fractional coordinates to cartesian, svector
     for iR in 1:NR
-        @inbounds aRvec = @views alatt*R[:,iR]  # svector
+        aRvec = @views alatt*R[:,iR]  # svector
         for j in 1:NW
-            @inbounds for i in 1:j   # upper triangular loop
+            for i in 1:j   # upper triangular loop
                 wcdiff = wc[:,j] - wc[:,i]   # svector
                 aR = wcdiff + aRvec
                 kdotR = dot(aR, bk)
