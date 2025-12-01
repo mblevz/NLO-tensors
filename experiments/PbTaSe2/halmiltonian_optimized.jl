@@ -2,6 +2,7 @@ using Plots
 using LinearAlgebra
 using Revise
 using StaticArrays
+using SparseArrays
 import Photocurrents as pc
 
 seedname = "/home/rodrigo/Descargas/PbTaSe2_DFT/"
@@ -27,6 +28,7 @@ hdata = (R=permutedims(R),
 aRmat = hdata.alatt*hdata.R |> transpose |> collect;  # matrix nR x 3
 
 HR_new = deepcopy(hdata.HR)
+# include weights
 for i in 1:nR
     HR_new[:, :, i] *= wtR[i]
 end
@@ -120,7 +122,8 @@ end
 # filter matrices
 aRmat_new = aRmat[unique_Rindices, :]
 
-HR_zeroidx = reshape(HR_new[:, zero_Rindex], nw, nw)
+HR_zeroidx = @MMatrix zeros(ComplexF64, nw, nw)
+HR_zeroidx .= reshape(HR_new[:,zero_Rindex], nw, nw)
 HR_new_new = HR_new[:, unique_Rindices]
 
 Kderx = Kderx[unique_Rindices, unique_Rindices] |> Diagonal
@@ -128,61 +131,70 @@ Kdery = Kdery[unique_Rindices, unique_Rindices] |> Diagonal
 Kderz = Kderz[unique_Rindices, unique_Rindices] |> Diagonal
 Kder = (Kderx=Kderx, Kdery=Kdery, Kderz=Kderz)
 
+# buffer
+bff = (
+    bk = zeros(3),
+    kdotR = zeros(length(unique_Rindices)),
+    super_phase = zeros(ComplexF64, length(unique_Rindices), 4),
+    superH = zeros(ComplexF64, nw^2, 4),
+    phase_wc = zeros(ComplexF64, nw, nw),
+    Hk = @MMatrix(zeros(ComplexF64, nw, nw)),
+    dHdkx = @MMatrix(zeros(ComplexF64, nw, nw)),
+    dHdky = @MMatrix(zeros(ComplexF64, nw, nw)),
+    dHdkz = @MMatrix(zeros(ComplexF64, nw, nw))
+)
+
 hdata_opt_opt = (aRmat=aRmat_new, 
             HR=HR_new_new,
             HR_zeroidx=HR_zeroidx,
             Kder=Kder,
             wcdiff=wcdiff, 
-            nw=Val(nw), 
-            blatt=SMatrix{3,3}(permutedims(blatt))
+            nw=Val(nw),
+            blatt=SMatrix{3,3}(permutedims(blatt)),
+            bff=bff
             )
 
 # ============================================================================
 # Optimized buildHk function
-# ============================================================================
-function buildHk(kpt; aRmat, HR, HR_zeroidx, Kder, wcdiff, nw::Val{NW}, blatt) where {NW}
-    bk = blatt*kpt   # from fractional coordinates to cartesian, svector
-    kdotR = aRmat * bk  # vector nR
-    phase = @. exp(1im * kdotR)  # vector nR
+## ============================================================================
+function buildHk(kpt; bff, aRmat, HR, HR_zeroidx, Kder, wcdiff, nw::Val{NW}, blatt) where {NW}
+    mul!(bff.bk, blatt, kpt)   # from fractional coordinates to cartesian, svector
+    mul!(bff.kdotR, aRmat, bff.bk)  # vector nR
 
+    @. bff.super_phase[:,1] = exp(1im * bff.kdotR)  # vector nR
+    # derivatives
     Kderx, Kdery, Kderz = Kder.Kderx, Kder.Kdery, Kder.Kderz
-    phase_x = Kderx * phase
-    phase_y = Kdery * phase
-    phase_z = Kderz * phase
+    mul!(view(bff.super_phase,:,2), Kderx, view(bff.super_phase,:,1))
+    mul!(view(bff.super_phase,:,3), Kdery, view(bff.super_phase,:,1))
+    mul!(view(bff.super_phase,:,4), Kderz, view(bff.super_phase,:,1))
 
     # put all together
-    super_phase = hcat(phase, phase_x, phase_y, phase_z)  # matrix nR x 4
-    superH = LinearAlgebra.BLAS.gemm('N','N', 1.0+0.0im, HR, super_phase) # matrix NW^2 x 4
+    mul!(bff.superH, HR, bff.super_phase) # matrix NW^2 x 4}
 
-    Hk_vec = reshape(@view(superH[:,1]), NW, NW)
-    dHdkx_vec = reshape(@view(superH[:,2]), NW, NW) 
-    dHdky_vec = reshape(@view(superH[:,3]), NW, NW)
-    dHdkz_vec = reshape(@view(superH[:,4]), NW, NW)
+    bff.Hk    .= reshape(view(bff.superH,:,1), NW, NW)
+    bff.dHdkx .= reshape(view(bff.superH,:,2), NW, NW) 
+    bff.dHdky .= reshape(view(bff.superH,:,3), NW, NW)
+    bff.dHdkz .= reshape(view(bff.superH,:,4), NW, NW)
 
     # add hermitian terms
-    Hk_vec += Hk_vec' + HR_zeroidx   # include zero R term
-    dHdkx_vec += dHdkx_vec' 
-    dHdky_vec += dHdky_vec' 
-    dHdkz_vec += dHdkz_vec' 
+    bff.Hk .+= bff.Hk' + HR_zeroidx   # include zero R term
+    bff.dHdkx .+= bff.dHdkx' 
+    bff.dHdky .+= bff.dHdky' 
+    bff.dHdkz .+= bff.dHdkz' 
 
     # include Wannier centers
-    kdotw = wcdiff * bk  # vector NW^2
-    phase_wc = @. exp(1im * kdotw)  # matrix NW^2
-    phase_wc = reshape(phase_wc, NW, NW)
+    mul!(view(bff.phase_wc,:), wcdiff, bff.bk)  # matrix NW, NW
+    @. bff.phase_wc = exp(1im * bff.phase_wc)
 
     wx = reshape(view(wcdiff,:,1), NW, NW)
     wy = reshape(view(wcdiff,:,2), NW, NW)
     wz = reshape(view(wcdiff,:,3), NW, NW)
-    @. dHdkx_vec = phase_wc * (dHdkx_vec + 1im*wx*Hk_vec)
-    @. dHdky_vec = phase_wc * (dHdky_vec + 1im*wy*Hk_vec)
-    @. dHdkz_vec = phase_wc * (dHdkz_vec + 1im*wz*Hk_vec)
-    Hk_vec .*= phase_wc
-
-    Hk::Matrix{ComplexF64} = reshape(Hk_vec, NW, NW)
-    dHdkx::Matrix{ComplexF64} = reshape(dHdkx_vec, NW, NW)
-    dHdky::Matrix{ComplexF64} = reshape(dHdky_vec, NW, NW)
-    dHdkz::Matrix{ComplexF64} = reshape(dHdkz_vec, NW, NW)
-    return Hermitian(Hk), Hermitian(dHdkx), Hermitian(dHdky), Hermitian(dHdkz)
+    @. bff.dHdkx = bff.phase_wc * (bff.dHdkx + 1im*wx*bff.Hk)
+    @. bff.dHdky = bff.phase_wc * (bff.dHdky + 1im*wy*bff.Hk)
+    @. bff.dHdkz = bff.phase_wc * (bff.dHdkz + 1im*wz*bff.Hk)
+    bff.Hk .*= bff.phase_wc
+    
+    return Hermitian(bff.Hk), Hermitian(bff.dHdkx), Hermitian(bff.dHdky), Hermitian(bff.dHdkz)
 end
 buildHk_opt(kpt) = buildHk(kpt; hdata_opt_opt...)
 
@@ -193,11 +205,12 @@ H1-H2 |> norm |> println
 dH1x - dH2x |> norm |> println
 dH1y - dH2y |> norm |> println
 dH1z - dH2z |> norm |> println
-@btime buildHk_opt($kpt)
+@btime buildHk($kpt; h...) setup=(h=deepcopy($hdata_opt_opt));
+#@btime buildHk_opt($kpt);
 
 # ============================================================================
 # Check HR matrix size
-# ============================================================================
+## ============================================================================
 hdata_opt_opt.HR |> size
 
 # ============================================================================
@@ -215,5 +228,3 @@ println("Sparsity of HR matrix: $sparsity")
 # ============================================================================
 @profview (for i = 1:1000; buildHk_opt(kpt); end)
 
-##
-norm(Kderx-Diagonal(Kderx))
