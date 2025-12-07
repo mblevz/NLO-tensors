@@ -293,3 +293,15 @@ function get_dft_hamiltonian_function(seedname_folder)
     get_hamiltonian(kpt) = buildHk(kpt; hdata_opt...)
     return get_hamiltonian, nw
 end
+
+function get_dft_hamiltonian_function(seedname_folder,threshold::Float64)
+    hdata_opt, nw = get_dft_hamiltonian_data(seedname_folder)
+    # apply threshold
+    Happrox = deepcopy(hdata_opt.HR)
+    Happrox[abs.(Happrox) .< threshold] .= 0.0
+    Happrox = sparse(Happrox)
+    hdata_opt_sparse = deepcopy(hdata_opt)
+    hdata_opt_sparse = merge(hdata_opt_sparse, (HR = Happrox,))
+    get_hamiltonian_sparse(kpt) = buildHk(kpt; hdata_opt_sparse...)
+    return get_hamiltonian_sparse, nw
+end

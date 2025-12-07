@@ -1,6 +1,7 @@
 module Photocurrents
 
 using LinearAlgebra
+using SparseArrays
 using StaticArrays
 using AutoBZCore
 
