@@ -74,7 +74,9 @@ function injection_integrand_xu(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
 
     Ne = size(Hk, 1)  # number of bands
     eigD, eigV = eigen(Hk)
-    result = zeros(ComplexF64, size(ωvec))
+    result = zeros(ComplexF64, length(ωvec), 2)
+    result_xyx = view(result,:,1)
+    result_xxy = view(result,:,2)
     # triangular loops over bands
     for n in 1:Ne
         en = eigD[n]
@@ -96,9 +98,14 @@ function injection_integrand_xu(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
 
             # σ tensor
             σ_x_yx = f * Δx * (conj(rx)*ry - conj(ry)*rx)
-            lorentzian!(result,ωvec,σ_x_yx,-enm,eps)
+            lorentzian!(result_xyx,ωvec,σ_x_yx,-enm,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result,ωvec,conj(σ_x_yx),enm,eps)
+            lorentzian!(result_xyx,ωvec,conj(σ_x_yx),enm,eps)
+
+            σ_x_xy  = f * Δx * (conj(ry)*rx - conj(rx)*ry)
+            lorentzian!(result_xxy,ωvec,σ_x_xy,-enm,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result_xxy,ωvec,conj(σ_x_xy),enm,eps)
         end
     end
     return result
