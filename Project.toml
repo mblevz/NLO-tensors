@@ -14,6 +14,7 @@ MKL = "33e6dc65-8f57-5167-99aa-e5a354878fb2"
 SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
 
 [compat]
 AutoBZCore = "0.4.1"
@@ -26,3 +27,4 @@ MKL = "0.9.0"
 SparseArrays = "1.11.0"
 StaticArrays = "1.9.15"
 Test = "1.11.0"
+Unitful = "1.26.0"

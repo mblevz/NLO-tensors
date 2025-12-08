@@ -50,21 +50,26 @@ function shift_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     end
 
     # generalized derivarive term rg_{nm}
-    rgterm = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm} = rterm[m,n]
+    rgterm_yy = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm} = rgterm[m,n], rg_{nm;y}^y
+    rgterm_xy = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;y}^x
     for n in 1:Ne
         for m in (n+1):Ne
             # unpack
             ω = ωterm[m,n]
             if iszero(ω)
                 # avoid division by zero
-                rgterm[m,n] = zero(ComplexF64)
-                rgterm[n,m] = zero(ComplexF64)
+                rgterm_yy[m,n] = zero(ComplexF64)
+                rgterm_yy[n,m] = zero(ComplexF64)
+
+                rgterm_xy[m,n] = zero(ComplexF64)
+                rgterm_xy[n,m] = zero(ComplexF64)
                 continue
             end
 
             Δx = Δterm[1,m,n]; Δy = Δterm[2,m,n]; Δz = Δterm[3,m,n]
             rx = rterm_mat[1,m,n]; ry = rterm_mat[2,m,n]; rz = rterm_mat[3,m,n]
             ryy = zero(ComplexF64)
+            rxy = zero(ComplexF64)
             for l in 1:Ne
                 ((l == n) || (l == m)) && continue
 
@@ -74,17 +79,29 @@ function shift_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
                 ry_lm = rterm_mat[2,m,l]
 
                 ryy += ωlm*ry_nl*ry_lm - ωnl*ry_nl*ry_lm
+
+                rx_nl = rterm_mat[1,l,n]
+                rx_lm = rterm_mat[1,m,l]
+                rxy += ωlm*ry_nl*rx_lm - ωnl*rx_nl*ry_lm
             end
             ryy *= im/ω  
             ryy += -(ry*Δy + ry*Δy)/ω   # add the no-loop term
 
-            rgterm[m,n] = ryy
-            rgterm[n,m] = conj(ryy) 
+            rxy *= im/ω  
+            rxy += -(ry*Δx + rx*Δy)/ω   # add the no-loop term
+
+            rgterm_yy[m,n] = ryy
+            rgterm_yy[n,m] = conj(ryy) 
+
+            rgterm_xy[m,n] = rxy
+            rgterm_xy[n,m] = conj(rxy)
         end
     end
 
     # compute result
-    result = zeros(ComplexF64, size(ωvec))
+    result = zeros(ComplexF64, length(ωvec), 2)
+    result_yyy = view(result,:,1)
+    result_yxx = view(result,:,2)
     for n in 1:Ne
         # triangular loop over m>n
         for m in (n+1):Ne
@@ -93,17 +110,25 @@ function shift_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             iszero(f) && continue  # skip if fterm_mat is zero
 
             # unpack
-            ω = ωterm[m,n]
-            ωrev = ω   
+            ω = ωterm[m,n]  
             Δx = Δterm[1,m,n]; Δy = Δterm[2,m,n]; Δz = Δterm[3,m,n]
             rx = rterm_mat[1,m,n]; ry = rterm_mat[2,m,n]; rz = rterm_mat[3,m,n]
+            rx_conj = conj(rx)
+            ry_conj = conj(ry)
 
-            ryy = conj(rgterm[m,n])  # we want the mirror term here
+            ryy = rgterm_yy[m,n] #conj(rgterm_yy[m,n])  # we want the mirror term here
+            rxy = rgterm_xy[m,n]
 
-            σyy = f*(ry*ryy + ry*ryy)
-            lorentzian!(result,ωvec,σyy,-ωrev,eps)
+            σyy = f*(ry_conj*ryy + ry_conj*ryy)
+            σyx = f*(rx_conj*rxy + rx_conj*rxy)
+
+            lorentzian!(result_yyy,ωvec,σyy,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result,ωvec,conj(σyy),ωrev,eps)
+            lorentzian!(result_yyy,ωvec,conj(σyy),ω,eps)
+
+            lorentzian!(result_yxx,ωvec,σyx,-ω,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result_yxx,ωvec,conj(σyx),ω,eps)
         end
     end
     return result
