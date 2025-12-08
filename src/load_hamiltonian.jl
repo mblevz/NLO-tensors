@@ -181,6 +181,7 @@ function get_dft_hamiltonian_data(seedname_folder)
              alatt=SMatrix{3,3}(permutedims(alatt)), 
              blatt=SMatrix{3,3}(permutedims(blatt))
              )
+    @assert hdata.alatt * transpose(hdata.blatt) ≈ 2π*I(3) "Lattice and reciprocal lattice vectors do not satisfy relation alatt*transpose(blatt) = 2π*I(3)"
 
     ## reformat data again for better optimization
     aRmat = hdata.alatt*hdata.R |> transpose |> collect;  # matrix nR x 3
@@ -285,17 +286,18 @@ function get_dft_hamiltonian_data(seedname_folder)
             blatt=SMatrix{3,3}(permutedims(blatt)),
             bff=bff
             )
-    return hdata_opt, nw
+    Vcell = abs(det(hdata.alatt))  # volume of unit cell in angstrom^3
+    return hdata_opt, nw, Vcell
 end
 
 function get_dft_hamiltonian_function(seedname_folder)
-    hdata_opt, nw = get_dft_hamiltonian_data(seedname_folder)
+    hdata_opt, nw, Vcell = get_dft_hamiltonian_data(seedname_folder)
     get_hamiltonian(kpt) = buildHk(kpt; hdata_opt...)
-    return get_hamiltonian, nw
+    return get_hamiltonian, nw, Vcell
 end
 
 function get_dft_hamiltonian_function(seedname_folder,threshold::Float64)
-    hdata_opt, nw = get_dft_hamiltonian_data(seedname_folder)
+    hdata_opt, nw, Vcell = get_dft_hamiltonian_data(seedname_folder)
     # apply threshold
     Happrox = deepcopy(hdata_opt.HR)
     Happrox[abs.(Happrox) .< threshold] .= 0.0

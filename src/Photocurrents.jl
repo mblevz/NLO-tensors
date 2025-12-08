@@ -3,6 +3,7 @@ module Photocurrents
 using LinearAlgebra
 using SparseArrays
 using StaticArrays
+import Unitful
 using AutoBZCore
 
 include("utils.jl")
