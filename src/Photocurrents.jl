@@ -12,6 +12,7 @@ include("load_hamiltonian_old.jl")
 include("integration.jl")
 include("injection_formulas.jl")
 include("shift_formulas.jl")
+include("shift_vector.jl")
 
 
 end # module Photocurrents

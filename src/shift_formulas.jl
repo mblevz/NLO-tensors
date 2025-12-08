@@ -116,7 +116,7 @@ function shift_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             rx_conj = conj(rx)
             ry_conj = conj(ry)
 
-            ryy = rgterm_yy[m,n] #conj(rgterm_yy[m,n])  # we want the mirror term here
+            ryy = rgterm_yy[m,n] 
             rxy = rgterm_xy[m,n]
 
             σyy = f*(ry_conj*ryy + ry_conj*ryy)
