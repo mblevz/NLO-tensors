@@ -307,3 +307,13 @@ function get_dft_hamiltonian_function(seedname_folder,threshold::Float64)
     get_hamiltonian_sparse(kpt) = buildHk(kpt; hdata_opt_sparse...)
     return get_hamiltonian_sparse, nw
 end
+
+function get_dft_latticevecs(seedname_folder)
+    poscar_file = joinpath(seedname_folder, "POSCAR")
+    # get data
+    alatt, blatt = readlattice(poscar_file)
+    # reformat data to pass from Matlab ordering to Julia ordering
+    alatt=SMatrix{3,3}(permutedims(alatt))
+    blatt=SMatrix{3,3}(permutedims(blatt))
+    return alatt, blatt
+end

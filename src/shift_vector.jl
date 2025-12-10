@@ -100,9 +100,13 @@ function shiftvector_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     end
 
     # compute result
-    result = zeros(ComplexF64, length(ωvec), 2)
-    result_yyy = view(result,:,1)
-    result_yxx = view(result,:,2)
+    result = zeros(Float64, length(ωvec), 2, 3)
+    result_Ryyy = view(result,:,1, 1)
+    result_Ryxx = view(result,:,2, 1)  
+    result_ϵyyy = view(result,:,1, 2)
+    result_ϵyxx = view(result,:,2, 2)
+    result_Syyy = view(result,:,1, 3)
+    result_Syxx = view(result,:,2, 3)
     for n in 1:Ne
         # triangular loop over m>n
         for m in (n+1):Ne
@@ -121,13 +125,36 @@ function shiftvector_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             Ryy = iszero(ry) ? zero(Float64) : f*imag(ryy/ry)
             Ryx = iszero(rx) ? zero(Float64) : f*imag(rxy/rx)
 
-            lorentzian!(result_yyy,ωvec,Ryy,-ω,eps)
+            lorentzian!(result_Ryyy,ωvec,Ryy,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_yyy,ωvec,conj(Ryy),ω,eps)
+            lorentzian!(result_Ryyy,ωvec,conj(Ryy),ω,eps)
 
-            lorentzian!(result_yxx,ωvec,Ryx,-ω,eps)
+            lorentzian!(result_Ryxx,ωvec,Ryx,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_yxx,ωvec,conj(Ryx),ω,eps)
+            lorentzian!(result_Ryxx,ωvec,conj(Ryx),ω,eps)
+
+            ϵyy = f*abs2(ry)
+            ϵyx = f*abs2(rx)
+
+            lorentzian!(result_ϵyyy,ωvec,ϵyy,-ω,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result_ϵyyy,ωvec,conj(ϵyy),ω,eps)
+
+            lorentzian!(result_ϵyxx,ωvec,ϵyx,-ω,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result_ϵyxx,ωvec,conj(ϵyx),ω,eps)
+
+            Syy = 2*Ryy*ϵyy
+            Syx = 2*Ryx*ϵyx
+
+            lorentzian!(result_Syyy,ωvec,Syy,-ω,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result_Syyy,ωvec,conj(Syy),ω,eps)
+
+            lorentzian!(result_Syxx,ωvec,Syx,-ω,eps)
+            # add also the mirror term (n,m) → (m,n)
+            lorentzian!(result_Syxx,ωvec,conj(Syx),ω,eps)
+
         end
     end
     return result
