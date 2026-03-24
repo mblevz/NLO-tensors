@@ -151,15 +151,15 @@ function shift_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
 
             lorentzian!(result_yyy,ωvec,σyyy,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_yyy,ωvec,conj(σyyy),ω,eps)
+            lorentzian!(result_yyy,ωvec,-conj(σyyy),ω,eps)
 
             lorentzian!(result_yxx,ωvec,σyxx,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_yxx,ωvec,conj(σyxx),ω,eps)
+            lorentzian!(result_yxx,ωvec,-conj(σyxx),ω,eps)
 
             lorentzian!(result_xyz,ωvec,σxyz,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_xyz,ωvec,conj(σxyz),ω,eps)
+            lorentzian!(result_xyz,ωvec,-conj(σxyz),ω,eps)
         end
     end
     return result
