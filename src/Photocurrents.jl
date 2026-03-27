@@ -13,6 +13,6 @@ include("integration.jl")
 include("injection_formulas.jl")
 include("shift_formulas.jl")
 include("shift_vector.jl")
-
+include("shg_formulas.jl")
 
 end # module Photocurrents
