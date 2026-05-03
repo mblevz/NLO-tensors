@@ -18,9 +18,9 @@ function rterm(eA, eB, evA, evB, dHdkx, dHdky, dHdkz)
     vx, vy, vz = vterm(evA, evB, dHdkx, dHdky, dHdkz)
     w = eA - eB
 
-    rx = -im * vx / w
-    ry = -im * vy / w
-    rz = -im * vz / w
+    rx = ifelse(iszero(w), zero(ComplexF64), -im * vx / w)
+    ry = ifelse(iszero(w), zero(ComplexF64), -im * vy / w)
+    rz = ifelse(iszero(w), zero(ComplexF64), -im * vz / w)
     return rx, ry, rz
 end
 
