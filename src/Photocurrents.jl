@@ -5,6 +5,8 @@ using SparseArrays
 using StaticArrays
 import Unitful
 using AutoBZCore
+using Tullio
+using LoopVectorization
 
 include("utils.jl")
 include("load_hamiltonian.jl")
@@ -13,6 +15,8 @@ include("integration.jl")
 include("injection_formulas.jl")
 include("shift_formulas.jl")
 include("shift_vector.jl")
+include("lazymatrices.jl")
+include("shg_formulas_old.jl")
 include("shg_formulas.jl")
 
 end # module Photocurrents

@@ -7,9 +7,9 @@ end
 
 function vterm(evA, evB, dHdkx, dHdky, dHdkz)
     # TODO: missing hbar?
-    vx = dot(evA, dHdkx * evB)
-    vy = dot(evA, dHdky * evB)
-    vz = dot(evA, dHdkz * evB)
+    vx = dot(evA, dHdkx, evB)
+    vy = dot(evA, dHdky, evB)
+    vz = dot(evA, dHdkz, evB)
     return vx, vy, vz
 end
 
