@@ -11,12 +11,14 @@ function compute_generalized_pos_der_tensor!(rmat, ωterm, ωinvterm,ra, rb, Δa
     return rmat
 end
 
-function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, eps=0.1) where {Ne}
+function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, eps=0.1, scissorvec=zeros(Float64,Ne)) where {Ne}
     eps_ω = 1e-6   # do not consider bands |ω1-ω2| < eps_ω
     Hk, dHdkx, dHdky, dHdkz = get_hamiltonian(k)
 
     #Ne = size(Hk, 1)  # number of bands
     eigD, eigV = eigen(Hk)
+    # apply scissor correction
+    eigD .+= scissorvec
 
     # precompute Δterm, ωterm, fterm_mat, rterm_mat
     Δterm = data.Δterm  # Δ_{nm} = Δterm[a,m,n]
@@ -272,9 +274,12 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
     end
     return data.result_xyz
 end
-function get_shg_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
+function get_shg_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1, scissor=0.0)
     Hk, _, _, _ = get_hamiltonian(SVector{3,Float64}(0.0, 0.0, 0.0))  
     Ne = size(Hk, 1)  # number of bands
+    # apply scissor correction to last 4 conduction bands
+    scissorvec = zeros(Float64, Ne)
+    scissorvec[end-3:end] .= scissor
     # preallocate arrays
     Δterm = Array{Float64}(undef,3,Ne,Ne)  # Δ_{nm} = Δterm[a,m,n]
     ωterm = Array{Float64}(undef,Ne,Ne)  # ω_{nm} = ωterm[m,n]
@@ -295,6 +300,6 @@ function get_shg_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     data = (Δterm=Δterm, ωterm=ωterm, ωinvterm=ωinvterm, fterm_mat=fterm_mat, rterm_mat=rterm_mat, 
             rgterm_xy=rgterm_xy, rgterm_zx=rgterm_zx, rgterm_yx=rgterm_yx, Acoeff=Acoeff, Bcoeff=Bcoeff, Ccoeff=Ccoeff,
             rgterm_yz=rgterm_yz, rgterm_zy=rgterm_zy, rgterm_xz=rgterm_xz, result_xyz=result_xyz)
-    integrand(k) = shg_integrand(k, get_hamiltonian, ωvec, data, Val(Ne), Efermi, eps)
+    integrand(k) = shg_integrand(k, get_hamiltonian, ωvec, data, Val(Ne), Efermi, eps, scissorvec)
     return integrand
 end
