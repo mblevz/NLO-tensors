@@ -127,33 +127,33 @@ function shiftvector_integrand(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
 
             lorentzian!(result_Ryyy,ωvec,Ryy,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_Ryyy,ωvec,conj(Ryy),ω,eps)
+            lorentzian!(result_Ryyy,ωvec,Ryy,ω,eps)   # both f and imag(ryy/ry) flip sign
 
             lorentzian!(result_Ryxx,ωvec,Ryx,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_Ryxx,ωvec,conj(Ryx),ω,eps)
+            lorentzian!(result_Ryxx,ωvec,Ryx,ω,eps)   # both f and imag(rxy/rx) flip sign
 
             ϵyy = f*abs2(ry)
             ϵyx = f*abs2(rx)
 
             lorentzian!(result_ϵyyy,ωvec,ϵyy,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_ϵyyy,ωvec,conj(ϵyy),ω,eps)
+            lorentzian!(result_ϵyyy,ωvec,-ϵyy,ω,eps)  # only f flips sign
 
             lorentzian!(result_ϵyxx,ωvec,ϵyx,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_ϵyxx,ωvec,conj(ϵyx),ω,eps)
+            lorentzian!(result_ϵyxx,ωvec,-ϵyx,ω,eps)  # only f flips sign
 
-            Syy = 2*Ryy*ϵyy
-            Syx = 2*Ryx*ϵyx
+            Syy = 2*f*imag(ryy/ry)*abs2(ry)
+            Syx = 2*f*imag(rxy/rx)*abs2(rx)
 
             lorentzian!(result_Syyy,ωvec,Syy,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_Syyy,ωvec,conj(Syy),ω,eps)
+            lorentzian!(result_Syyy,ωvec,Syy,ω,eps)  # both f and imag(ryy/ry) flip sign
 
             lorentzian!(result_Syxx,ωvec,Syx,-ω,eps)
             # add also the mirror term (n,m) → (m,n)
-            lorentzian!(result_Syxx,ωvec,conj(Syx),ω,eps)
+            lorentzian!(result_Syxx,ωvec,Syx,ω,eps)  # both f and imag(ryy/ry) flip sign
 
         end
     end
