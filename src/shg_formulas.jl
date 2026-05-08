@@ -72,7 +72,9 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
     rgterm_yz = data.rgterm_yz  # rg_{nm;z}^y
     rgterm_zy = data.rgterm_zy  # rg_{nm;y}^z
     rgterm_xz = data.rgterm_xz  # rg_{nm;z}^x
-    for n in 1:Ne
+    rgterm_yy = data.rgterm_yy  # rg_{nm;y}^y
+    rgterm_xx = data.rgterm_xx  # rg_{nm;x}^x
+    @inbounds for n in 1:Ne
         for m in (n+1):Ne  # triangular loop over m>n
             # unpack
             ω = ωterm[m,n]
@@ -95,6 +97,12 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
 
                 rgterm_xz[m,n] = zero(ComplexF64)
                 rgterm_xz[n,m] = zero(ComplexF64)   # mirror term
+
+                rgterm_yy[m,n] = zero(ComplexF64)
+                rgterm_yy[n,m] = zero(ComplexF64)   # mirror term
+
+                rgterm_xx[m,n] = zero(ComplexF64)
+                rgterm_xx[n,m] = zero(ComplexF64)   # mirror term
                 continue
             end
             Δx = Δterm[1,m,n]; Δy = Δterm[2,m,n]; Δz = Δterm[3,m,n]
@@ -105,6 +113,8 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
             ryz = zero(ComplexF64)
             rzy = zero(ComplexF64)
             rxz = zero(ComplexF64)
+            ryy = zero(ComplexF64)
+            rxx = zero(ComplexF64)
             for l in 1:Ne
                 ((l == n) || (l == m)) && continue
                 # unpack
@@ -123,6 +133,8 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
                 ryz += ωlm*rz_nl*ry_lm - ωnl*ry_nl*rz_lm
                 rzy += ωlm*ry_nl*rz_lm - ωnl*rz_nl*ry_lm
                 rxz += ωlm*rz_nl*rx_lm - ωnl*rx_nl*rz_lm
+                ryy += ωlm*ry_nl*ry_lm - ωnl*ry_nl*ry_lm
+                rxx += ωlm*rx_nl*rx_lm - ωnl*rx_nl*rx_lm
             end
             rxy *= im/ω  
             rxy += -(ry*Δx + rx*Δy)/ω   # add the no-loop term
@@ -142,6 +154,12 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
             rxz *= im/ω
             rxz += -(rz*Δx + rx*Δz)/ω   # add the no-loop term
 
+            ryy *= im/ω
+            ryy += -(ry*Δy + ry*Δy)/ω   # add the no-loop term
+
+            rxx *= im/ω
+            rxx += -(rx*Δx + rx*Δx)/ω   # add the no-loop term
+
             rgterm_xy[m,n] = rxy
             rgterm_xy[n,m] = conj(rxy)    # mirror term
 
@@ -159,6 +177,12 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
 
             rgterm_xz[m,n] = rxz
             rgterm_xz[n,m] = conj(rxz)    # mirror term
+
+            rgterm_yy[m,n] = ryy
+            rgterm_yy[n,m] = conj(ryy)    # mirror term
+
+            rgterm_xx[m,n] = rxx
+            rgterm_xx[n,m] = conj(rxx)    # mirror term
         end
     end
     #= compute_generalized_pos_der_tensor!(rgterm_xy, ωterm, ωinvterm,
@@ -194,15 +218,33 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
 
     # compute intra χₑ and interbands χᵢ
     fill!(data.result_xyz, 0.0 + 0.0im)
-    χₑ = @view data.result_xyz[1, :]
-    χᵢ = @view data.result_xyz[2, :]
+    χₑxyz = @view data.result_xyz[1, :]
+    χᵢxyz = @view data.result_xyz[2, :]
+    fill!(data.result_yyy, 0.0 + 0.0im)
+    χₑyyy = @view data.result_yyy[1, :]
+    χᵢyyy = @view data.result_yyy[2, :]
+    fill!(data.result_yxx, 0.0 + 0.0im)
+    χₑyxx = @view data.result_yxx[1, :]
+    χᵢyxx = @view data.result_yxx[2, :]
     # Coefficient matrices
-    Acoeff = data.Acoeff  # coeffs for 1/(w_mn - 2ω)
-    Bcoeff = data.Bcoeff  # coeffs for 1/(w_ln - ω)
-    Ccoeff = data.Ccoeff  # coeffs for 1/(w_ml - ω)
-    fill!(Acoeff, 0.0 + 0.0im)
-    fill!(Bcoeff, 0.0 + 0.0im)
-    fill!(Ccoeff, 0.0 + 0.0im)
+    Axyz = data.Axyz  # coeffs for 1/(w_mn - 2ω)
+    Bxyz = data.Bxyz  # coeffs for 1/(w_ln - ω)
+    Cxyz = data.Cxyz  # coeffs for 1/(w_ml - ω)
+    fill!(Axyz, 0.0 + 0.0im)
+    fill!(Bxyz, 0.0 + 0.0im)
+    fill!(Cxyz, 0.0 + 0.0im)
+    Ayyy = data.Ayyy  # coeffs for 1/(w_mn - 2ω)
+    Byyy = data.Byyy  # coeffs for 1/(w_ln - ω)
+    Cyyy = data.Cyyy  # coeffs for 1/(w_ml - ω)
+    fill!(Ayyy, 0.0 + 0.0im)
+    fill!(Byyy, 0.0 + 0.0im)
+    fill!(Cyyy, 0.0 + 0.0im)
+    Ayxx = data.Ayxx  # coeffs for 1/(w_mn - 2ω)
+    Byxx = data.Byxx  # coeffs for 1/(w_ln - ω)
+    Cyxx = data.Cyxx  # coeffs for 1/(w_ml - ω)
+    fill!(Ayxx, 0.0 + 0.0im)
+    fill!(Byxx, 0.0 + 0.0im)
+    fill!(Cyxx, 0.0 + 0.0im)
     @inbounds @fastmath for n in 1:Ne
         for m in 1:Ne
             # unpack
@@ -224,13 +266,28 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
                 ry_ln = rterm_mat[2,l,n] |> conj
                 f_ln  = -fterm_mat[l,n]
                 f_ml  = fterm_mat[l,m]
+                #
+                ry_nm = rterm_mat[2,m,n]
+                rx_ml = rterm_mat[1,l,m]
+                rx_ln = rterm_mat[1,n,l]
 
-                prefactor = rx_nm * (ry_ml*rz_ln + rz_ml*ry_ln) / (w_ln - w_ml)
+                pxyz = rx_nm * (ry_ml*rz_ln + rz_ml*ry_ln) / (w_ln - w_ml)
 
                 # Group by which denominator they belong to
-                Acoeff[m,n] += prefactor * 2 * f_nm    # → 1/(w_mn - 2ω)
-                Bcoeff[l,n] += prefactor * f_ln         # → 1/(w_ln - ω)
-                Ccoeff[l,m] += prefactor * f_ml         # → 1/(w_ml - ω)
+                Axyz[m,n] += pxyz * 2 * f_nm    # → 1/(w_mn - 2ω)
+                Bxyz[l,n] += pxyz * f_ln         # → 1/(w_ln - ω)
+                Cxyz[l,m] += pxyz * f_ml         # → 1/(w_ml - ω)
+
+                pyyy = ry_nm*(ry_ml*ry_ln + ry_ml*ry_ln)/(w_ln-w_ml)
+                pyxx = ry_nm*(rx_ml*rx_ln + rx_ml*rx_ln)/(w_ln-w_ml)
+
+                Ayyy[m,n] += pyyy * 2 * f_nm
+                Byyy[l,n] += pyyy * f_ln
+                Cyyy[l,m] += pyyy * f_ml
+
+                Ayxx[m,n] += pyxx * 2 * f_nm
+                Byxx[l,n] += pyxx * f_ln
+                Cyxx[l,m] += pyxx * f_ml
             end
 
             # intraband term χᵢ
@@ -246,17 +303,42 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
             Δy_mn  = -Δterm[2,m,n]
             ryx_nm = rgterm_yx[m,n]
             rzx_nm = rgterm_zx[m,n]
+            #
+            ry_nm = rterm_mat[2,m,n]
+            ryy_nm = rgterm_yy[m,n]
+            ryy_mn = rgterm_yy[n,m]
+            rx_mn = rterm_mat[1,n,m]
+            Δx_mn = Δterm[1,n,m]
+            rxx_mn = rgterm_xx[n,m]
 
             # Precompute frequency-independent scalars
-            s1 = f_nm * 1im * 2 * rx_nm * (ryz_mn + rzy_mn) / w_mn
-            s2 = f_nm * 1im * (rxz_nm*ry_mn + rxy_nm*rz_mn) / w_mn
-            s3 = f_nm * 1im * rx_nm * (ry_mn*Δz_mn + rz_mn*Δy_mn) / w_mn^2
-            s4 = f_nm * 1im * (ryx_nm*rz_mn + rzx_nm*ry_mn) / (2*w_mn)
+            s1xyz = f_nm * 1im * 2 * rx_nm * (ryz_mn + rzy_mn) / w_mn
+            s2xyz = f_nm * 1im * (rxz_nm*ry_mn + rxy_nm*rz_mn) / w_mn
+            s3xyz = f_nm * 1im * rx_nm * (ry_mn*Δz_mn + rz_mn*Δy_mn) / w_mn^2
+            s4xyz = f_nm * 1im * (ryx_nm*rz_mn + rzx_nm*ry_mn) / (2*w_mn)
 
             # Single broadcast with precomputed scalars
-            @. χᵢ += s1 / (w_mn - 2*ωvec) +
-                    (s2 - s4) / (w_mn - ωvec) +
-                    s3 * (1/(w_mn - ωvec) - 4/(w_mn - 2*ωvec))
+            @. χᵢxyz += s1xyz / (w_mn - 2*ωvec) +
+                    (s2xyz - s4xyz) / (w_mn - ωvec) +
+                    s3xyz * (1/(w_mn - ωvec) - 4/(w_mn - 2*ωvec))
+
+            s1yyy = f_nm * 1im * 2 * ry_nm * (ryy_mn + ryy_mn) / w_mn
+            s2yyy = f_nm * 1im * (ryy_nm*ry_mn + ryy_nm*ry_mn) / w_mn
+            s3yyy = f_nm * 1im * ry_nm * (ry_mn*Δy_mn + ry_mn*Δy_mn) / w_mn^2
+            s4yyy = f_nm * 1im * (ryy_nm*ry_mn + ryy_nm*ry_mn) / (2*w_mn)
+
+            @. χᵢyyy += s1yyy / (w_mn - 2*ωvec) +
+                    (s2yyy - s4yyy) / (w_mn - ωvec) +
+                    s3yyy * (1/(w_mn - ωvec) - 4/(w_mn - 2*ωvec))
+
+            s1yxx = f_nm * 1im * 2 * ry_nm * (rxx_mn + rxx_mn) / w_mn
+            s2yxx = f_nm * 1im * (ryx_nm*rx_mn + ryx_nm*rx_mn) / w_mn
+            s3yxx = f_nm * 1im * ry_nm * (rx_mn*Δx_mn + rx_mn*Δx_mn) / w_mn^2
+            s4yxx = f_nm * 1im * (rxy_nm*rx_mn + rxy_nm*rx_mn) / (2*w_mn)        
+
+            @. χᵢyxx += s1yxx / (w_mn - 2*ωvec) +
+                    (s2yxx - s4yxx) / (w_mn - ωvec) +
+                    s3yxx * (1/(w_mn - ωvec) - 4/(w_mn - 2*ωvec))
         end
     end
     @inbounds for n in 1:Ne
@@ -265,14 +347,26 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
             abs(w_nm) < eps_ω && continue  # skip if bands are too close
             w_mn = -w_nm    # = ω_mn  (using convention ωterm[j,i] = ω_ij)
 
-            a = Acoeff[m,n]    # denominator: ω_mn - 2ω
-            b = Bcoeff[m,n]    # both use denominator: ω_nm - ω
-            c = Ccoeff[m,n]
+            axyz = Axyz[m,n]    # denominator: ω_mn - 2ω
+            bxyz = Bxyz[m,n]    # both use denominator: ω_nm - ω
+            cxyz = Cxyz[m,n]
 
-            @. χₑ += a / (w_mn - 2*ωvec) + b / (w_mn - ωvec) + c / (w_nm - ωvec)
+            @. χₑxyz += axyz / (w_mn - 2*ωvec) + bxyz / (w_mn - ωvec) + cxyz / (w_nm - ωvec)
+
+            ayyy = Ayyy[m,n]    
+            byyy = Byyy[m,n]  
+            cyyy = Cyyy[m,n]
+
+            @. χₑyyy += ayyy / (w_mn - 2*ωvec) + byyy / (w_mn - ωvec) + cyyy / (w_nm - ωvec)
+
+            ayxx = Ayxx[m,n]    
+            byxx = Byxx[m,n]   
+            cyxx = Cyxx[m,n]
+
+            @. χₑyxx += ayxx / (w_mn - 2*ωvec) + byxx / (w_mn - ωvec) + cyxx / (w_nm - ωvec)
         end
     end
-    return data.result_xyz
+    return data.result_xyz, data.result_yyy, data.result_yxx
 end
 function get_shg_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1, scissor=0.0)
     Hk, _, _, _ = get_hamiltonian(SVector{3,Float64}(0.0, 0.0, 0.0))  
@@ -292,14 +386,28 @@ function get_shg_integrand(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1, scissor=
     rgterm_yz = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;z}^y
     rgterm_zy = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;y}^z
     rgterm_xz = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;z}^x
-    Acoeff = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_mn - 2ω)
-    Bcoeff = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ln - ω)
-    Ccoeff = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ml - ω)
+    rgterm_yy = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;y}^y
+    rgterm_xx = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;x}^x
+    Axyz = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_mn - 2ω)
+    Bxyz = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ln - ω)
+    Cxyz = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ml - ω)
+    Ayyy = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_mn - 2ω)
+    Byyy = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ln - ω)
+    Cyyy = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ml - ω)
+    Ayxx = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_mn - 2ω)
+    Byxx = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ln - ω)
+    Cyxx = zeros(ComplexF64, Ne, Ne)  # coeffs for 1/(w_ml - ω)
     ωvec = ωvec .+ im * eps  # add imaginary part
     result_xyz = zeros(ComplexF64, 2, length(ωvec))  # intra χₑ and interbands χᵢ
+    result_yyy = zeros(ComplexF64, 2, length(ωvec))  # intra χₑ and interbands χᵢ
+    result_yxx = zeros(ComplexF64, 2, length(ωvec))  # intra χₑ and interbands χᵢ
     data = (Δterm=Δterm, ωterm=ωterm, ωinvterm=ωinvterm, fterm_mat=fterm_mat, rterm_mat=rterm_mat, 
-            rgterm_xy=rgterm_xy, rgterm_zx=rgterm_zx, rgterm_yx=rgterm_yx, Acoeff=Acoeff, Bcoeff=Bcoeff, Ccoeff=Ccoeff,
-            rgterm_yz=rgterm_yz, rgterm_zy=rgterm_zy, rgterm_xz=rgterm_xz, result_xyz=result_xyz)
+            rgterm_xy=rgterm_xy, rgterm_zx=rgterm_zx, rgterm_yx=rgterm_yx, Axyz=Axyz, Bxyz=Bxyz, Cxyz=Cxyz,
+            rgterm_yz=rgterm_yz, rgterm_zy=rgterm_zy, rgterm_xz=rgterm_xz, result_xyz=result_xyz,
+            rgterm_yy=rgterm_yy, rgterm_xx=rgterm_xx,
+            Ayyy=Ayyy, Byyy=Byyy, Cyyy=Cyyy,
+            Ayxx=Ayxx, Byxx=Byxx, Cyxx=Cyxx,
+            result_yyy=result_yyy, result_yxx=result_yxx)
     integrand(k) = shg_integrand(k, get_hamiltonian, ωvec, data, Val(Ne), Efermi, eps, scissorvec)
     return integrand
 end

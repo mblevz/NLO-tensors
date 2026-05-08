@@ -50,6 +50,8 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     rgterm_yz = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;z}^y
     rgterm_zy = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;y}^z
     rgterm_xz = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;z}^x
+    rgterm_yy = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;y}^y
+    rgterm_xx = Array{ComplexF64}(undef,Ne,Ne)  # rg_{nm;x}^x
     for n in 1:Ne
         for m in (n+1):Ne  # triangular loop over m>n
             # unpack
@@ -73,6 +75,12 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
 
                 rgterm_xz[m,n] = zero(ComplexF64)
                 rgterm_xz[n,m] = zero(ComplexF64)   # mirror term
+
+                rgterm_yy[m,n] = zero(ComplexF64)
+                rgterm_yy[n,m] = zero(ComplexF64)   # mirror term
+
+                rgterm_xx[m,n] = zero(ComplexF64)
+                rgterm_xx[n,m] = zero(ComplexF64)   # mirror term
                 continue
             end
             Δx = Δterm[1,m,n]; Δy = Δterm[2,m,n]; Δz = Δterm[3,m,n]
@@ -83,6 +91,8 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             ryz = zero(ComplexF64)
             rzy = zero(ComplexF64)
             rxz = zero(ComplexF64)
+            ryy = zero(ComplexF64)
+            rxx = zero(ComplexF64)
             for l in 1:Ne
                 ((l == n) || (l == m)) && continue
                 # unpack
@@ -101,6 +111,8 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
                 ryz += ωlm*rz_nl*ry_lm - ωnl*ry_nl*rz_lm
                 rzy += ωlm*ry_nl*rz_lm - ωnl*rz_nl*ry_lm
                 rxz += ωlm*rz_nl*rx_lm - ωnl*rx_nl*rz_lm
+                ryy += ωlm*ry_nl*ry_lm - ωnl*ry_nl*ry_lm
+                rxx += ωlm*rx_nl*rx_lm - ωnl*rx_nl*rx_lm
             end
             rxy *= im/ω  
             rxy += -(ry*Δx + rx*Δy)/ω   # add the no-loop term
@@ -120,6 +132,12 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
             rxz *= im/ω
             rxz += -(rz*Δx + rx*Δz)/ω   # add the no-loop term
 
+            ryy *= im/ω
+            ryy += -(ry*Δy + ry*Δy)/ω   # add the no-loop term
+
+            rxx *= im/ω
+            rxx += -(rx*Δx + rx*Δx)/ω   # add the no-loop term
+
             rgterm_xy[m,n] = rxy
             rgterm_xy[n,m] = conj(rxy)    # mirror term
 
@@ -137,12 +155,20 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
 
             rgterm_xz[m,n] = rxz
             rgterm_xz[n,m] = conj(rxz)    # mirror term
+
+            rgterm_yy[m,n] = ryy
+            rgterm_yy[n,m] = conj(ryy)    # mirror term
+
+            rgterm_xx[m,n] = rxx
+            rgterm_xx[n,m] = conj(rxx)    # mirror term
         end
     end
 
     # compute result
     ωvec = ωvec .+ im * eps  # add imaginary part
     result_xyz = zeros(ComplexF64, length(ωvec))
+    result_yyy = zeros(ComplexF64, length(ωvec))
+    result_yxx = zeros(ComplexF64, length(ωvec))
     for n in 1:Ne
         for m in 1:Ne
             m==n && continue  # skip if m == n
@@ -170,6 +196,21 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
                                  (2*f_nm/(w_mn-2*ωvec) + 
                                   f_ln/(w_ln-ωvec) + 
                                   f_ml/(w_ml-ωvec))
+
+                ry_nm = rterm_mat[2,m,n]
+
+                @. result_yyy += ry_nm*(ry_ml*ry_ln + ry_ml*ry_ln)/(w_ln-w_ml) * 
+                                 (2*f_nm/(w_mn-2*ωvec) + 
+                                  f_ln/(w_ln-ωvec) + 
+                                  f_ml/(w_ml-ωvec))
+
+                rx_ml = rterm_mat[1,l,m]
+                rx_ln = rterm_mat[1,n,l]
+
+                @. result_yxx += ry_nm*(rx_ml*rx_ln + rx_ml*rx_ln)/(w_ln-w_ml) * 
+                                 (2*f_nm/(w_mn-2*ωvec) + 
+                                  f_ln/(w_ln-ωvec) + 
+                                  f_ml/(w_ml-ωvec))
             end
 
             # intraband term χᵢ
@@ -191,9 +232,29 @@ function shg_integrand_old(k, get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
                                        rx_nm*(ry_mn*Δz_mn+rz_mn*Δy_mn)/w_mn^2*(1/(w_mn-ωvec)-4/(w_mn-2*ωvec)) - 
                                        (ryx_nm*rz_mn+rzx_nm*ry_mn)/(2*w_mn*(w_mn-ωvec))
                                        )
+
+            ry_nm = rterm_mat[2,m,n]
+            ryy_nm = rgterm_yy[m,n]
+            ryy_mn = rgterm_yy[n,m]
+
+            @. result_yyy += f_nm*1im*(2*ry_nm*(ryy_mn+ryy_mn)/(w_mn*(w_mn-2*ωvec)) + 
+                                       (ryy_nm*ry_mn+ryy_nm*ry_mn)/(w_mn*(w_mn-ωvec)) + 
+                                       ry_nm*(ry_mn*Δy_mn+ry_mn*Δy_mn)/w_mn^2*(1/(w_mn-ωvec)-4/(w_mn-2*ωvec)) - 
+                                       (ryy_nm*ry_mn+ryy_nm*ry_mn)/(2*w_mn*(w_mn-ωvec))
+                                       )
+
+            rx_mn = rterm_mat[1,n,m]
+            Δx_mn = Δterm[1,n,m]
+            rxx_mn = rgterm_xx[n,m]
+
+            @. result_yxx += f_nm*1im*(2*ry_nm*(rxx_mn+rxx_mn)/(w_mn*(w_mn-2*ωvec)) + 
+                                       (ryx_nm*rx_mn+ryx_nm*rx_mn)/(w_mn*(w_mn-ωvec)) + 
+                                       ry_nm*(rx_mn*Δx_mn+rx_mn*Δx_mn)/w_mn^2*(1/(w_mn-ωvec)-4/(w_mn-2*ωvec)) - 
+                                       (rxy_nm*rx_mn+rxy_nm*rx_mn)/(2*w_mn*(w_mn-ωvec)))
+
         end
     end
-    return result_xyz
+    return result_xyz, result_yyy, result_yxx
 end
 function get_shg_integrand_old(get_hamiltonian, ωvec, Efermi=0.0, eps=0.1)
     integrand(k) = shg_integrand_old(k, get_hamiltonian, ωvec, Efermi, eps)
