@@ -1,7 +1,7 @@
 name = "Photocurrents"
 uuid = "4610f231-f733-43ba-8cdd-3b362dccb062"
-authors = ["Rodrigo Arrieta Candia <riarrieta@uc.cl>"]
 version = "0.1.0"
+authors = ["Rodrigo Arrieta Candia <riarrieta@uc.cl>"]
 
 [deps]
 AutoBZCore = "66bd3e16-1600-45cf-8f55-0b550710682b"
@@ -26,7 +26,7 @@ JSON = "1.3.0"
 LinearAlgebra = "1.11.0"
 LoopVectorization = "0.12.173"
 LowRankApprox = "0.5.5"
-MKL = "0.9.0"
+MKL = "0.9.1"
 SparseArrays = "1.11.0"
 StaticArrays = "1.9.15"
 Test = "1.11.0"
