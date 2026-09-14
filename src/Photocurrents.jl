@@ -17,6 +17,6 @@ include("shift_formulas.jl")
 include("shift_vector.jl")
 include("lazymatrices.jl")
 include("shg_formulas_old.jl")
-include("shg_formulas.jl")
+include("shg_formulas mgb.jl")
 
 end # module Photocurrents
