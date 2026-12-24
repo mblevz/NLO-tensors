@@ -1,0 +1,26 @@
+# probing_kspace_tools — Task 2b: Fermi-surface cuts of the Wannier model on k_z planes
+# Read by probing_kspace_tools/scripts/task2b_fermi_surface.jl
+
+[model]
+seedname = "../PbTaSe2 DFT outputs/w90data"   # relative to the Photocurrents folder
+trs      = true                               # TRS-symmetrised H(R), as in all SHG runs
+Efermi   = 5.0615183631                       # eV (wannier90.win / Fermi-Energy.txt)
+
+[grid]
+# Cartesian grid (1/Å) on the rectangle that encloses the hexagonal BZ slice, |kx| ≤ |K|, |ky| ≤ |M|·(1 + pad).
+# Points outside the hexagon are kept (H(k) is periodic), so contours run smoothly up to the BZ edge;
+# the plotting clips them to the hexagon.
+planes = [0.0, 0.5]     # fractional k3 (k_z = 0, π/c)
+nx     = 601            # points along kx
+pad    = 0.02           # extra margin beyond the hexagon, as a fraction of |K|
+
+[output]
+dir = "results/task2b_fermi_surface"          # relative to probing_kspace_tools/
+
+[grid3d]
+# 3D grid for the Fermi-surface isosurfaces (scripts/task2b_fermi_surface_3d.jl): Cartesian box enclosing the
+# hexagonal-prism BZ, |kx| ≤ |K|(1+pad), |ky| ≤ |M| + pad|K|, |kz| ≤ |b3|/2 (+ pad|K|). Only bands that cross E_F
+# somewhere on the grid are stored.
+nx  = 97                # points along kx (ky, kz: same spacing)
+pad = 0.03
+out = "fermi_surface_3d.h5"

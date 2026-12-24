@@ -11,7 +11,6 @@ Broadening:
     η:       ωinv = ω / (ω*ω + η*η): Protects against 1/ω singularities in the rg_{nm} term
     eps:     ωvec = ωvec .+ im * eps: Adds imaginary part. Broadening. Absolutely required. 
 """
-const IM1 = ComplexF64(0, 1)   # replaces the literal 1im
 
 function compute_generalized_pos_der_tensor!(rmat, ωterm, ωinvterm,ra, rb, Δa, Δb)
     # Compute the entire 3x3xNxN tensor in one macro call.
@@ -170,14 +169,14 @@ function shg_integrand(k, get_hamiltonian, ωvec, data, ::Val{Ne}, Efermi=0.0, e
             # η    = 0.03
             ωinv = ω / (ω*ω + η*η)      # was 1.0/ω
 
-            rxy = IM1*ωinv*rxy - (ry*Δx + rx*Δy)*ωinv
-            rzx = IM1*ωinv*rzx - (rx*Δz + rz*Δx)*ωinv
-            ryx = IM1*ωinv*ryx - (rx*Δy + ry*Δx)*ωinv
-            ryz = IM1*ωinv*ryz - (rz*Δy + ry*Δz)*ωinv
-            rzy = IM1*ωinv*rzy - (ry*Δz + rz*Δy)*ωinv
-            rxz = IM1*ωinv*rxz - (rz*Δx + rx*Δz)*ωinv
-            ryy = IM1*ωinv*ryy - (ry*Δy + ry*Δy)*ωinv
-            rxx = IM1*ωinv*rxx - (rx*Δx + rx*Δx)*ωinv
+            rxy = im*ωinv*rxy - (ry*Δx + rx*Δy)*ωinv
+            rzx = im*ωinv*rzx - (rx*Δz + rz*Δx)*ωinv
+            ryx = im*ωinv*ryx - (rx*Δy + ry*Δx)*ωinv
+            ryz = im*ωinv*ryz - (rz*Δy + ry*Δz)*ωinv
+            rzy = im*ωinv*rzy - (ry*Δz + rz*Δy)*ωinv
+            rxz = im*ωinv*rxz - (rz*Δx + rx*Δz)*ωinv
+            ryy = im*ωinv*ryy - (ry*Δy + ry*Δy)*ωinv
+            rxx = im*ωinv*rxx - (rx*Δx + rx*Δx)*ωinv
 
             rgterm_xy[m,n] = rxy;
             rgterm_xy[n,m] = conj(rxy)    # mirror term

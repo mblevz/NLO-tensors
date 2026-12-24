@@ -1,0 +1,63 @@
+# GaAs shift current sigma^xyz(0;w,-w) from F. Nastos and J. E. Sipe, PRB 74, 035201 (2006),
+# "Optical rectification and shift currents in GaAs and GaP response: Below and above the band gap".
+# Taken from the red "Nastos et al." curve of a comparison figure (FIG. 3: sigma^xyz of zincblende GaAs vs.
+# Ibanez-Azpiroz et al. and Nastos et al.; all spectra scissor-corrected to the 1.519 eV gap of GaAs).
+# Digitized BY EYE from a screenshot (not pixel-traced): expect ~±0.05 eV and ~±1 uA/V^2 error;
+# sharp features (peak at 5.6 eV, drop at 7.2 eV) are approximate.
+# Sign as published (positive). Columns: photon energy (eV), sigma^xyz (uA/V^2)
+0.00	0.0
+0.70	0.0
+0.80	0.3
+1.20	0.3
+1.50	0.4
+1.58	1.0
+1.65	2.0
+1.80	2.4
+2.00	2.8
+2.25	3.3
+2.50	4.0
+2.75	4.7
+3.00	5.6
+3.20	6.8
+3.35	8.0
+3.45	10.0
+3.55	13.0
+3.63	16.0
+3.68	17.0
+3.75	16.6
+3.90	16.2
+4.10	16.0
+4.30	16.2
+4.50	16.6
+4.70	17.6
+4.85	19.0
+5.00	21.5
+5.15	25.5
+5.30	30.0
+5.40	31.5
+5.50	32.5
+5.58	37.5
+5.63	40.0
+5.68	38.0
+5.72	34.5
+5.80	31.0
+5.90	28.5
+6.00	26.5
+6.20	23.0
+6.40	20.5
+6.60	18.5
+6.80	16.5
+7.00	15.0
+7.15	14.0
+7.18	9.0
+7.30	9.5
+7.50	8.6
+7.75	7.5
+8.00	6.6
+8.25	5.8
+8.50	5.0
+8.75	4.3
+9.00	3.8
+9.50	3.0
+10.00	2.6
+10.50	1.8

@@ -1,0 +1,31 @@
+# probing_kspace_tools — robustness of the Task 3/4a results for the manuscript figure
+# Read by probing_kspace_tools/scripts/task3_robustness.jl (modes: sens | fine | dense | all).
+# χ parameters from perk_config; masks as in task34_counterfactuals.toml (same names and definitions).
+
+perk_config  = "task2_perk.toml"            # relative to this file
+masks_config = "task34_counterfactuals.toml"
+
+# --- sens: near-line masks (d < r_b1·|b1|) on the D5 sensitivity mesh, for each step-4 sensitivity run
+#     (baseline perk_50x50x18_<run>.h5, which also holds the distances on that mesh)
+[sens]
+runs = ["ref", "eta0.05", "EF+0.05"]
+
+# --- fine: near-line masks and Task 4a gap opening on a finer mesh, computed only where they act
+#     (masks: d < 0.05|b1|; gaps: d < 0.1|b1|). Same half-shifted k_z pattern, 3× finer in every direction:
+#     nearest layer to a mirror plane 0.5/54·|b3| ≈ 0.003|b1| (production: 0.009|b1|).
+[fine]
+mesh  = [300, 300, 54]
+shift = [0.0, 0.0, 0.5]
+gap_lines = ["H_rings", "NL3"]           # the [gap.lines] of masks_config with these set names
+check_coarse = true                      # rerun the same code path on the production mesh and compare to masks.h5
+
+# --- dense: baseline, whole-BZ masks and near-line masks on the production mesh (100×100×18) on a dense ω grid.
+#     ω grid = the three ranges below + the exact experimental energies hc/λ (λ from experiment_wavelengths_nm).
+[dense]
+omega_ranges = [[0.30, 1.00, 0.10], [1.025, 1.70, 0.025], [1.80, 2.50, 0.10]]   # [start, stop, step] (eV)
+experiment_wavelengths_nm = [800, 825, 850, 875, 900, 925, 950, 1030, 1100, 1150]  # flake_substrate_ratio.csv
+masks = ["drop16_17_all_BZ", "drop16_17_intermediate_BZ", "drop15_16_all_BZ", "drop15_16_intermediate_BZ",
+         "drop16_17_all_nearH", "drop16_17_intermediate_nearH", "drop15_16_all_nearNL3", "drop15_16_intermediate_nearNL3"]
+
+[output]
+dir = "results/task3_masks/robustness"

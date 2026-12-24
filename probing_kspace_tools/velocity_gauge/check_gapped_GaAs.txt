@@ -1,0 +1,31 @@
+1. Derivatives of H(k) (velocity_gauge.jl) vs pc.buildHk_d2 and finite differences, at a random k
+   max |difference| vs buildHk_d2:  H 4.0e-15   ∂x 1.0e-14  ∂y 8.1e-15  ∂z 8.1e-15   ∂x∂y 2.7e-14  ∂z∂z 4.7e-14   (eV, eV·Å, eV·Å²)
+   ∂xyz H vs central difference of ∂xy H: rel. err 1.5e-07
+   ∂xxy H vs central difference of ∂xx H: rel. err 1.1e-07
+   ∂yyy H vs central difference of ∂yy H: rel. err 3.3e-07
+
+2. χ(2)(−2ω; ω, ω), velocity gauge vs length gauge (kernel units), γ = 0.1 eV
+   mesh 12×12×12, E_F = 8.121 eV
+     ħω (eV)   χ_xyz length            χ_xyz velocity          |vel − len|/|len|    |χ_yyy| len, vel (should be 0)
+      0.30    +2.0708  +0.2478i    +3.0222  -0.4753i   5.7e-01            3.8e-01, 5.6e+00
+      0.80    +1.3282  +1.4365i    +1.5395  +1.3572i   1.2e-01            4.0e-01, 1.2e+00
+      1.50    -1.0054  +1.6515i    -0.9150  +1.6210i   4.9e-02            4.2e-01, 3.5e-01
+      2.50    -0.4384  -0.2670i    -0.5617  -0.3203i   2.6e-01            1.7e-01, 1.1e-01
+      3.50    -0.3353  -0.0792i    -0.3063  -0.0922i   9.2e-02            1.1e-01, 8.9e-02
+      4.50    +0.0466  -0.3431i    +0.0516  -0.3494i   2.3e-02            5.6e-02, 2.7e-02
+   mesh 18×18×18, E_F = 8.026 eV
+     ħω (eV)   χ_xyz length            χ_xyz velocity          |vel − len|/|len|    |χ_yyy| len, vel (should be 0)
+      0.30    +2.0926  +0.4481i    +2.2851  +0.2941i   1.2e-01            3.8e-01, 1.2e+00
+      0.80    +1.2228  +1.2779i    +1.2671  +1.2611i   2.7e-02            1.5e-01, 1.9e-01
+      1.50    -0.6078  +1.7955i    -0.6071  +1.7773i   9.6e-03            1.4e-01, 1.3e-01
+      2.50    -0.9371  +0.0161i    -0.9340  +0.0161i   3.3e-03            7.6e-02, 3.3e-02
+      3.50    -0.3495  -0.0739i    -0.3462  -0.0794i   1.8e-02            3.3e-02, 2.6e-02
+      4.50    +0.0174  -0.1992i    +0.0193  -0.2000i   1.0e-02            3.2e-02, 1.3e-02
+   mesh 26×26×26, E_F = 7.969 eV
+     ħω (eV)   χ_xyz length            χ_xyz velocity          |vel − len|/|len|    |χ_yyy| len, vel (should be 0)
+      0.30    +1.9593  +0.5916i    +2.0003  +0.5358i   3.4e-02            3.1e-01, 4.0e-01
+      0.80    +1.4127  +1.1636i    +1.4232  +1.1590i   6.3e-03            8.6e-02, 2.1e-02
+      1.50    -0.7434  +1.6674i    -0.7405  +1.6674i   1.6e-03            7.8e-02, 9.5e-02
+      2.50    -0.8697  -0.0983i    -0.8709  -0.0986i   1.4e-03            3.2e-02, 2.2e-02
+      3.50    -0.3739  -0.1245i    -0.3740  -0.1247i   5.9e-04            7.2e-03, 1.4e-02
+      4.50    -0.0251  -0.2578i    -0.0245  -0.2572i   3.3e-03            1.7e-02, 4.2e-03
