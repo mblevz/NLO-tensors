@@ -1,0 +1,15 @@
+# Tasks 3/4a (test): counterfactual χ(2) — 2026-12-13T21:12:55.609, git f682e7f-dirty, threads 6
+# config: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task34_counterfactuals.toml (+ /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task2_perk.toml, /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task2_nodal_line.toml)
+# baseline: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step4_perk/perk_100x100x18.h5; 180000 k (100×100×18, shift (0.0, 0.0, 0.5)); distances: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step3_distance/distances.h5
+
+== test: hooks with trivial arguments reproduce the baseline; subset trick = direct run ==
+    no hooks, χ_yyy vs stored 30×30×12 baseline                rel. err 3.60e-14  PASS
+    no hooks, χ_yxx vs stored 30×30×12 baseline                rel. err 6.28e-14  PASS
+    band_mask ≡ false (mask_intermediate = true) vs no hooks   rel. err 0.00e+00  PASS
+    intermediate_mask ≡ false vs no hooks                      rel. err 0.00e+00  PASS
+    gap_mod with Δ = 0 (no-op) vs no hooks                     rel. err 0.00e+00  PASS
+    intermediate_mask {16,17} changes χ: rel. change 3.02e-01  PASS
+    subset trick vs direct (mask all {16,17})                  rel. err 5.69e-17  PASS
+    subset trick vs direct (gap_mod Δ = 30 meV on (16,17))     rel. err 6.78e-16  PASS
+    subset trick vs direct (gap_mod Δ = 30 meV, window ±0.6 eV) rel. err 6.72e-16  PASS
+TEST: PASS

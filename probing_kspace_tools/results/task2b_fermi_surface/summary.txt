@@ -1,0 +1,22 @@
+# Task 2b: Fermi-surface cuts — 2026-12-14T21:35:36.227, git f682e7f-dirty
+# config: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task2b_fermi_surface.toml
+# model: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/PbTaSe2 DFT outputs/w90data (trs = true), E_F = 5.0615183631 eV; threads 6
+# |K| = 1.20324 1/Å, |M| = 1.04204 1/Å
+# grid 601 × 523 (kx × ky), spacing 0.00409 1/Å
+[A] hk vs pc.get_dft_hamiltonian_function_d2: max |ΔE| = 1.4e-14 eV  PASS
+
+== plane k3 = 0.0 ==
+[B] periodicity: max |ΔE| = 2.1e-14 eV  PASS
+[C] C3: max |ΔE| = 1.8e-03 eV; time reversal E(−k) = E(k): max |ΔE| = 3.0e-14 eV
+    314323 k-points in 133.0 s
+    band 13 crosses E_F: E − E_F from -2.386 to +0.574 eV, occupied fraction of the slice 0.874
+    band 14 crosses E_F: E − E_F from -2.297 to +0.574 eV, occupied fraction of the slice 0.862
+    band 15 crosses E_F: E − E_F from -0.701 to +1.799 eV, occupied fraction of the slice 0.587
+    band 16 crosses E_F: E − E_F from -0.622 to +1.799 eV, occupied fraction of the slice 0.446
+
+== plane k3 = 0.5 ==
+[B] periodicity: max |ΔE| = 2.3e-14 eV  PASS
+[C] C3: max |ΔE| = 4.5e-03 eV; time reversal E(−k) = E(k): max |ΔE| = 1.4e-14 eV
+    314323 k-points in 132.0 s
+    band 15 crosses E_F: E − E_F from -0.896 to +1.780 eV, occupied fraction of the slice 0.639
+    band 16 crosses E_F: E − E_F from -0.873 to +1.780 eV, occupied fraction of the slice 0.534

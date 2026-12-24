@@ -1,4 +1,5 @@
 .vscode/* 
 **/__pycache__/*
-scratch.ipynb*.h5
+scratch.ipynb
+*.h5
 .DS_Store

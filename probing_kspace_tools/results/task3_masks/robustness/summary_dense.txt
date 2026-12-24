@@ -1,0 +1,14 @@
+# Task 3 robustness (dense) — 2026-12-14T02:03:47.939, git f682e7f-dirty, threads 6
+
+== dense: 54 photon energies on 100×100×18 ==
+  baseline: 382 s
+  check ω = 0.5 eV vs perk_100x100x18: rel. err 0.0e+00
+  check ω = 2.0 eV vs perk_100x100x18: rel. err 0.0e+00
+  drop16_17_all_BZ                 384 s
+  drop16_17_intermediate_BZ        383 s
+  drop15_16_all_BZ                 384 s
+  drop15_16_intermediate_BZ        381 s
+  drop16_17_all_nearH              31 s
+  drop16_17_intermediate_nearH     31 s
+  drop15_16_all_nearNL3            26 s
+  drop15_16_intermediate_nearNL3   26 s
