@@ -1,0 +1,51 @@
+# probing_kspace_tools — Task 2 step 4 at low photon energy: per-k χ(2) for the low-ω |χ_k| maps.
+# Same model, mesh and χ(2) parameters as task2_perk.toml; only the ω list, the outputs and the sensitivity runs differ.
+#   julia -t 6 --project=probing_kspace_tools probing_kspace_tools/scripts/task2_step4_perk.jl all probing_kspace_tools/configs/task2_perk_lowomega.toml
+
+nodal_config = "task2_nodal_line.toml"     # relative to this file
+
+[chi2]
+comps   = [[2, 2, 2], [2, 1, 1]]           # χ_yyy, χ_yxx (χ_yxx for the D3h reliability check)
+eps     = 0.03                             # eV, ω → ω + i·eps
+eta     = 0.10                             # eV, η-regularisation of 1/ω_nm (low ω depends on it: see [sensitivity])
+eps_omega = 1e-4                           # eV
+eps_res   = 1e-4                           # eV
+scissor   = 0.0
+scissor_bands = 4
+# photon energies (eV); 0.5 is also in the 1.5 eV production run, so it checks this run against that one
+omega = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5]
+
+[validation]
+# Same check as task2_perk.toml (the script needs validation.txt in this run's output folder).
+stored   = "examples/PbTaSe2/shg/SHG results_MGB/with gen deriv/EF 50615 TRS/shg_results_30x30x12.txt_2026-12-02_11-43-01.txt"  # relative to Photocurrents
+mesh     = [30, 30, 12]
+shift    = [0.0, 0.0, 0.5]
+omega_grid = [0.01, 3.0, 200]
+omega_stride = 10
+tol      = 1e-10
+
+[production]
+binned_sets = []                           # only the per-k maps are needed; no distance-shell sums
+perk_pairs_set  = "all"
+perk_pairs_r_b1 = 0.01
+perk_pairs_comps = [[2, 2, 2]]
+
+# Low ω is η-dependent (η ~ ħω here), so the maps are checked at η = 0.05 and 0.15 on 50×50×18.
+# Nodal lines lie within ~0.1 eV of E_F, so E_F is checked too.
+[sensitivity]
+mesh        = [50, 50, 18]
+binned_sets = []
+[[sensitivity.runs]]
+name = "ref"
+[[sensitivity.runs]]
+name = "eta0.05"
+eta  = 0.05
+[[sensitivity.runs]]
+name = "eta0.15"
+eta  = 0.15
+[[sensitivity.runs]]
+name = "EF+0.05"
+dEfermi = 0.05
+
+[output]
+dir = "results/task2_nodal_line/step4_perk_lowomega"   # relative to probing_kspace_tools/

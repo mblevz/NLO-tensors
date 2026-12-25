@@ -1,0 +1,19 @@
+# ħω = 1.305 eV; resonance tolerance 0.05 eV; |χ_k| above the 75% quantile of the layer
+
+== dark ring around A (layer kzpi, r = 0.00–0.60 |ΓK|, 13:14 → 15:16 at 1ħω): 456 points, 1015 resonant pairs
+  final bands: 15 ×480, 16 ×535
+                Pb px/py         Pb pz Ta dxy/dx2-y2        Ta dz2    Ta dxz/dyz      Se px/py         Se pz
+  initial           0.01          0.32          0.09          0.54          0.00          0.02          0.02
+  final             0.04          0.33          0.39          0.04          0.00          0.13          0.07
+
+== dark ring around Γ (layer kz0, r = 0.00–0.60 |ΓK|, 13:14 → 15:16 at 1ħω): 440 points, 824 resonant pairs
+  final bands: 15 ×446, 16 ×378
+                Pb px/py         Pb pz Ta dxy/dx2-y2        Ta dz2    Ta dxz/dyz      Se px/py         Se pz
+  initial           0.07          0.00          0.41          0.37          0.00          0.08          0.07
+  final             0.66          0.10          0.02          0.07          0.06          0.02          0.07
+
+== spots between the ring and H (layer kzpi, r = 0.60–0.85 |ΓK|, 13:14 → 19:28 at 2ħω): 266 points, 428 resonant pairs
+  final bands: 19 ×228, 20 ×200
+                Pb px/py         Pb pz Ta dxy/dx2-y2        Ta dz2    Ta dxz/dyz      Se px/py         Se pz
+  initial           0.60          0.04          0.08          0.07          0.01          0.09          0.10
+  final             0.69          0.08          0.08          0.06          0.05          0.03          0.01

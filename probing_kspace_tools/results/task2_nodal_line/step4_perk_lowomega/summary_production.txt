@@ -1,0 +1,34 @@
+# Task 2 step 4 (all): per-k χ(2) — 2026-12-17T14:43:33.569, git f682e7f-dirty, threads 6
+# config: probing_kspace_tools/configs/task2_perk_lowomega.toml (+ probing_kspace_tools/configs/task2_nodal_line.toml)
+# model /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/PbTaSe2 DFT outputs/w90data (trs = true), 28 bands, V_cell = 99.6409 Å³, χ prefactor C = 181.603437 pm/V
+# nodal sets from /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step3_distance/distances.h5 (git f682e7f-dirty, 2026-12-13T20:14:14.139): A_rings, H_rings, M_arcs, NL1, NL2, NL3, all, enforced, other, shiftedH_1, shiftedH_2, shiftedH_3, shiftedH_4
+# distance shells (r/|b1|): 0, 0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, ∞ (15 bins)
+
+== validation (D8): 30×30×12 mesh vs the stored baseline ==
+    stored: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/examples/PbTaSe2/shg/SHG results_MGB/with gen deriv/EF 50615 TRS/shg_results_30x30x12.txt_2026-12-02_11-43-01.txt
+    (i) TermSum, 200 ω, 10800 k: 40.6 s
+        χ_yyy vs stored: rel. err 5.23e-14  PASS
+        χ_yxx vs stored: rel. err 6.48e-14  PASS
+    (ii) instrumented (per-k terms, 0 binned pair×term sets, per-k pairs at 2512 k), 20 ω: 28.9 s
+        χ_yyy vs stored: rel. err 3.60e-14  PASS
+        χ_yxx vs stored: rel. err 6.28e-14  PASS
+    Σ_k per-k terms = TermSum                       rel. err 1.0e-14
+    per-k pairs (ComplexF32) = per-k terms at 2512 k     rel. err 1.9e-07
+    accumulators consistent: PASS
+    cost: 0.80 ms per k-point per ω per thread (instrumented)
+    VALIDATION: PASS
+
+== production: 100×100×18 (shift (0.0, 0.0, 0.5)), 180000 k, ω = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5] eV ==
+    run: 432.6 s
+    distances = distances.h5 (step 3): max diff 0.0e+00 1/Å  PASS
+    Σ_k per-k terms = TermSum                       rel. err 1.3e-14
+    per-k pairs (ComplexF32) = per-k terms at 2044 k     rel. err 2.5e-07
+    ω (eV)   χ_yyy (pm/V)                 χ_yxx (pm/V)                 |χ_yyy + χ_yxx| / |χ_yyy|
+    0.100   -2452.070 -31122.791i   +1732.842 +29595.716i   5.41e-02
+    0.150   +17439.489 -8191.547i   -16537.302 +7821.266i   5.06e-02
+    0.200   +4732.227 +4590.740i   -4356.600 -4089.274i   9.50e-02
+    0.250   +2252.703    +3.292i   -2588.211  +269.902i   1.92e-01
+    0.300   +2825.645 +1170.323i   -3069.543 -1280.279i   8.75e-02
+    0.400   -1108.125 +1434.921i   +1234.624 -1582.743i   1.07e-01
+    0.500   -2100.133  -545.158i   +2208.347  +572.873i   5.15e-02
+    wrote /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step4_perk_lowomega/perk_100x100x18.h5 (242 MB, 2.1 s)

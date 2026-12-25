@@ -1,0 +1,18 @@
+# probing_kspace_tools — Task 4b: σ_h broken by a staggered on-site potential on the two Se layers
+# Read by probing_kspace_tools/scripts/task4b_se_stagger.jl. χ parameters and ω from perk_config.
+# DECISION (2026-12-13, approved by the user): orbital → on-site shift s_n table
+#   Wannier 1–6   Pb p (pz, px, py; spin interleaved)      z = 0        s = 0
+#   Wannier 7–16  Ta d                                     z = −4.75 Å  s = 0
+#   Wannier 17–22 Se atom 1 p                              z = +3.03 Å  s = +δ   ("staggered") / +δ ("uniform")
+#   Wannier 23–28 Se atom 2 p                              z = −3.03 Å  s = −δ   ("staggered") / +δ ("uniform")
+# Se 1 and Se 2 are σ_h partners: "staggered" breaks σ_h (D3h → C3v), "uniform" keeps it (control).
+# H(k) → H(k) + diag(s); ∂H and ∂²H are unchanged (the Wannier-centre phase on the diagonal is 1).
+perk_config = "task2_perk.toml"            # relative to this file
+mesh = [50, 50, 18]                        # D5 sensitivity mesh; baseline = step 4's perk_50x50x18_ref.h5
+delta_meV = [5.0, 10.0, 20.0, 50.0]
+se1 = [17, 22]                             # Wannier index range, Se atom 1
+se2 = [23, 28]                             # Wannier index range, Se atom 2
+# gap diagnostics at the nodal-line points of step 3 (crossing pair per family)
+gap_check = [["H_rings", 16, 17], ["NL3", 15, 16], ["A_rings", 15, 16]]
+[output]
+dir = "results/task4_counterfactuals"

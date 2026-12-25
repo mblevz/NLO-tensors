@@ -1,0 +1,94 @@
+# Task 2 step 3: distance to the nodal lines — 2026-12-13T20:12:43.804, git f682e7f-dirty, threads 6
+# config: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task2_nodal_line.toml
+# nodal lines: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step2_nodal_line/nodal_line.h5
+# step-2 file: git f682e7f-dirty, 2026-12-13T19:21:21.308; grid spacing h = 0.00521 1/Å = 0.0025 |b1|
+
+[B] Densified lines (max spacing 0.25 h; ordered points farther apart than 3.0 h are not joined)
+    A_rings: 24 ends at removed symmetry-enforced lines → 10 bridges, length 3.0…4.0 h (134 points added)
+    4 A_rings ends left unbridged (no mutual-nearest partner within 12 h; nearest other end 5.9…9.6 h): the set has gaps of up to half that size there
+    set          points   nearest-neighbour spacing max (h)
+    all           17482   12.24
+    NL1            1656   0.25
+    NL2            2228   0.25
+    H_rings        3884   0.25
+    NL3            2170   0.25
+    A_rings        7592   0.25
+    M_arcs         2972   12.24
+    other           864   0.25
+    enforced       2060   1.31
+    (enforced: the removed symmetry-enforced crossings as found by the step-2 refinement, not densified)
+    shifted H_rings controls, fractional shifts: (0.658, 0.001, 0.722), (0.804, 0.797, 0.444), (0.151, 0.632, 0.500), (0.068, 0.276, 0.556)
+    minimum distance of each control to the real H rings (|b1|): 0.167, 0.154, 0.182, 0.186  (required ≥ 0.15; draws needed: 9, 9, 3, 16)
+    KD-trees built in 0.2 s
+
+[A] KD-tree distance vs brute force (2000 random k in [0,1)³)
+    all        max |d_tree − d_brute| = 3.9e-16 1/Å  (d from 0.007 to 0.568 1/Å; brute force 0.7 s)  PASS
+    NL3        max |d_tree − d_brute| = 4.4e-16 1/Å  (d from 0.026 to 1.003 1/Å; brute force 0.1 s)  PASS
+    enforced   max |d_tree − d_brute| = 5.6e-16 1/Å  (d from 0.011 to 0.643 1/Å; brute force 0.1 s)  PASS
+    shiftedH_1 max |d_tree − d_brute| = 4.4e-16 1/Å  (d from 0.007 to 0.999 1/Å; brute force 0.1 s)  PASS
+
+== production mesh 100×100×18, shift (0.0, 0.0, 0.5) (180000 k-points, order of pc.kmesh_frac) ==
+    distances for 13 sets: 1.0 s
+    nearest mesh layer to a mirror plane: 0.0184 1/Å = 0.0088 |b1|; in-plane spacing |b1|/100 = 0.0208 1/Å
+
+[D2] local band-pair gaps on the mesh
+    eigenvalues at 180000 k: 66.2 s
+    family → band pair(s) (local gap = minimum over them):
+      all         13,14; 15,16; 16,17
+      NL1         16,17
+      NL2         16,17
+      H_rings     16,17
+      NL3         15,16
+      A_rings     15,16
+      M_arcs      15,16
+      other       13,14
+      enforced    13,14; 15,16; 16,17
+      shiftedH_1  16,17
+      shiftedH_2  16,17
+      shiftedH_3  16,17
+      shiftedH_4  16,17
+
+[C] Fraction of k-points with d < r: production mesh (count) vs continuum (1000000 uniform random k)
+    continuum distances: 5.7 s
+    r/|b1|    0.0025   0.0050   0.0075   0.0100   0.0150   0.0200   0.0300   0.0500   0.0750   0.1000   0.1500   0.2000   0.3000   0.5000
+    all         mesh count         0        0        0     2044     5208     7468    16756    41064    80900   119784   158308   174604   180000   180000
+                mesh %       0.0000   0.0000   0.0000   1.1356   2.8933   4.1489   9.3089  22.8133  44.9444  66.5467  87.9489  97.0022 100.0000 100.0000
+                contin. %    0.0691   0.2664   0.6037   1.0597   2.3682   4.1067   8.6655  21.9160  45.7179  66.6437  88.0104  96.9824 100.0000 100.0000
+    NL1         mesh count         0        0        0      192      504      720     1684     4696     9996    18408    44064    79536   141830   179802
+                mesh %       0.0000   0.0000   0.0000   0.1067   0.2800   0.4000   0.9356   2.6089   5.5533  10.2267  24.4800  44.1867  78.7944  99.8900
+                contin. %    0.0054   0.0248   0.0575   0.0960   0.2228   0.3928   0.8937   2.4967   5.6175  10.1451  24.8025  44.1971  78.7663  99.9073
+    NL2         mesh count         0        0        0      276      632      984     2340     6312    13436    24352    55376    95676   151402   180000
+                mesh %       0.0000   0.0000   0.0000   0.1533   0.3511   0.5467   1.3000   3.5067   7.4644  13.5289  30.7644  53.1533  84.1122 100.0000
+                contin. %    0.0073   0.0314   0.0716   0.1289   0.2921   0.5246   1.1977   3.3521   7.5504  13.4164  31.1116  53.1350  84.1420  99.9999
+    H_rings     mesh count         0        0        0      468     1088     1404     3084     7128    13880    24832    55556    95676   151402   180000
+                mesh %       0.0000   0.0000   0.0000   0.2600   0.6044   0.7800   1.7133   3.9600   7.7111  13.7956  30.8644  53.1533  84.1122 100.0000
+                contin. %    0.0127   0.0562   0.1291   0.2242   0.4816   0.7793   1.5460   3.7692   7.8578  13.6009  31.2279  53.1350  84.1420  99.9999
+    NL3         mesh count         0        0        0      252      640      976     2328     6064    13116    23776    54288    94320   151058   179998
+                mesh %       0.0000   0.0000   0.0000   0.1400   0.3556   0.5422   1.2933   3.3689   7.2867  13.2089  30.1600  52.4000  83.9211  99.9989
+                contin. %    0.0106   0.0344   0.0785   0.1361   0.3039   0.5343   1.1896   3.3172   7.4257  13.1309  30.5491  52.2773  83.8926 100.0000
+    A_rings     mesh count         0        0        0      856     2280     3316     7188    16484    30792    53276   107308   159776   179904   180000
+                mesh %       0.0000   0.0000   0.0000   0.4756   1.2667   1.8422   3.9933   9.1578  17.1067  29.5978  59.6156  88.7644  99.9467 100.0000
+                contin. %    0.0301   0.1149   0.2576   0.4484   1.0213   1.8054   3.7381   8.7290  17.4722  28.9461  60.4567  88.6572  99.9509 100.0000
+    M_arcs      mesh count         0        0        0      324      956     1456     3484    10056    22180    40208    88736   141524   179980   180000
+                mesh %       0.0000   0.0000   0.0000   0.1800   0.5311   0.8089   1.9356   5.5867  12.3222  22.3378  49.2978  78.6244  99.9889 100.0000
+                contin. %    0.0119   0.0462   0.1057   0.1913   0.4408   0.8042   1.8726   5.4426  12.4171  22.1542  49.8600  78.5392  99.9856 100.0000
+    other       mesh count         0        0        0      144      292      496     1356     4624    12188    25752    75952   139824   175098   180000
+                mesh %       0.0000   0.0000   0.0000   0.0800   0.1622   0.2756   0.7533   2.5689   6.7711  14.3067  42.1956  77.6800  97.2767 100.0000
+                contin. %    0.0038   0.0147   0.0328   0.0599   0.1454   0.2814   0.7055   2.4182   6.7170  14.2875  42.5132  77.7674  97.2914 100.0000
+    enforced    mesh count         0        0        0      740     2256     3684     7644    19808    46100    79684   128720   157512   179780   180000
+                mesh %       0.0000   0.0000   0.0000   0.4111   1.2533   2.0467   4.2467  11.0044  25.6111  44.2689  71.5111  87.5067  99.8778 100.0000
+                contin. %    0.0253   0.1033   0.2375   0.4266   0.9674   1.7355   3.9636  11.2539  25.8534  43.5928  71.5451  87.4866  99.8391 100.0000
+    shiftedH_1  mesh count         0        0        0      442     1094     1382     3120     7100    13896    24814    55508    95626   151482   180000
+                mesh %       0.0000   0.0000   0.0000   0.2456   0.6078   0.7678   1.7333   3.9444   7.7200  13.7856  30.8378  53.1256  84.1567 100.0000
+                contin. %    0.0145   0.0581   0.1297   0.2288   0.4838   0.7772   1.5262   3.7675   7.8542  13.5509  31.1347  53.0607  84.1395 100.0000
+    shiftedH_2  mesh count         0        0        0      442     1092     1394     3112     7086    13906    24852    55492    95700   151502   180000
+                mesh %       0.0000   0.0000   0.0000   0.2456   0.6067   0.7744   1.7289   3.9367   7.7256  13.8067  30.8289  53.1667  84.1678 100.0000
+                contin. %    0.0122   0.0552   0.1282   0.2340   0.4958   0.7846   1.5340   3.7412   7.8144  13.5532  31.2189  53.1262  84.1324 100.0000
+    shiftedH_3  mesh count         0        0        0      440     1090     1392     3110     7086    13914    24856    55478    95708   151510   180000
+                mesh %       0.0000   0.0000   0.0000   0.2444   0.6056   0.7733   1.7278   3.9367   7.7300  13.8089  30.8211  53.1711  84.1722 100.0000
+                contin. %    0.0148   0.0581   0.1320   0.2285   0.4842   0.7800   1.5473   3.7936   7.8470  13.5211  31.2203  53.0756  84.1800  99.9999
+    shiftedH_4  mesh count         0        0        0      432     1098     1394     3106     7070    13900    24838    55524    95650   151526   180000
+                mesh %       0.0000   0.0000   0.0000   0.2400   0.6100   0.7744   1.7256   3.9278   7.7222  13.7989  30.8467  53.1389  84.1811 100.0000
+                contin. %    0.0144   0.0555   0.1292   0.2319   0.4934   0.7902   1.5541   3.7724   7.8496  13.5863  31.2039  53.1253  84.2027  99.9999
+    D4: below r = 0.010 |b1| = 0.0208 1/Å the mesh is too coarse to resolve d; report F(r) only for r ≥ this.
+    smallest d on the mesh: all 0.0184 1/Å (0.0088 |b1|), H_rings 0.0184, NL3 0.0184

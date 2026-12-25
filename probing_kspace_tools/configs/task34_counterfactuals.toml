@@ -1,0 +1,89 @@
+# probing_kspace_tools — Task 3 (band masks) and Task 4a (gap opened by hand at the nodal lines)
+# Read by probing_kspace_tools/scripts/task34_counterfactuals.jl.
+# χ parameters and photon energies: from perk_config; model, mesh, distances: from its nodal config.
+# Every run is on the production mesh (100×100×18), so the baseline is perk_100x100x18.h5 (total/terms).
+# A change confined to k-points near a line is computed only there: Δχ = Σ_S [χ_k(changed) − χ_k(base)],
+# both recomputed in Float64 on the same subset S.
+
+perk_config = "task2_perk.toml"            # relative to this file
+
+# ---------------------------------------------------------------- Task 3: band masks
+# kind = "all":          drop every three-band triple (n, m, l) and two-band pair (n, m) that contains a
+#                        masked band (band_mask hook)
+# kind = "intermediate": drop the masked bands only as intermediate states p in the generalized derivative
+#                        r_{nm;b} (Eq. S5; intermediate_mask hook)
+# region = "BZ" (whole mesh) or a distance set with r_b1: only k within r_b1·|b1| of that set.
+# Bands 16, 17 cross on the H rings (NL1, NL2); bands 15, 16 on NL3 and the A rings.
+[[masks]]
+name = "drop16_17_all_BZ"
+bands = [16, 17]
+kind = "all"
+region = "BZ"
+[[masks]]
+name = "drop16_17_intermediate_BZ"
+bands = [16, 17]
+kind = "intermediate"
+region = "BZ"
+[[masks]]
+name = "drop15_16_all_BZ"
+bands = [15, 16]
+kind = "all"
+region = "BZ"
+[[masks]]
+name = "drop15_16_intermediate_BZ"
+bands = [15, 16]
+kind = "intermediate"
+region = "BZ"
+[[masks]]
+name = "drop16_17_all_nearH"
+bands = [16, 17]
+kind = "all"
+region = "H_rings"
+r_b1 = 0.05
+[[masks]]
+name = "drop16_17_intermediate_nearH"
+bands = [16, 17]
+kind = "intermediate"
+region = "H_rings"
+r_b1 = 0.05
+[[masks]]
+name = "drop15_16_all_nearNL3"
+bands = [15, 16]
+kind = "all"
+region = "NL3"
+r_b1 = 0.05
+[[masks]]
+name = "drop15_16_intermediate_nearNL3"
+bands = [15, 16]
+kind = "intermediate"
+region = "NL3"
+r_b1 = 0.05
+
+# ---------------------------------------------------------------- Task 4a: open a gap at the lines
+# Within r_b1·|b1| of the line set, every listed adjacent pair (n, n+1) whose gap is below Δ is pushed
+# apart symmetrically about its midpoint to a gap of exactly Δ (eigenvectors unchanged). DECISION
+# (2026-12-13): occupations follow the shifted energies (the gap_mod hook acts before f_nm is computed).
+# pairs = "window" means every adjacent pair with both bands in E_F ± window_eV (used for the
+# symmetry-enforced control, where all bands are pairwise degenerate).
+[gap]
+gaps_meV  = [10.0, 30.0, 100.0]
+window_eV = 0.6
+[[gap.lines]]
+name  = "H_rings"
+set   = "H_rings"
+pairs = [[16, 17]]
+r_b1  = 0.1
+[[gap.lines]]
+name  = "NL3"
+set   = "NL3"
+pairs = [[15, 16]]
+r_b1  = 0.1
+[[gap.lines]]
+name  = "enforced (control)"
+set   = "enforced"
+pairs = "window"
+r_b1  = 0.1
+
+[output]
+masks_dir = "results/task3_masks"
+gap_dir   = "results/task4_counterfactuals"

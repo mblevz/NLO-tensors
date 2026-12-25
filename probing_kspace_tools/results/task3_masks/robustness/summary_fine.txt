@@ -1,0 +1,25 @@
+# Task 3 robustness (fine) — 2026-12-13T23:13:09.740, git f682e7f-dirty, threads 6
+
+== fine: near-line masks and gaps on a finer mesh ==
+  [check on the production mesh] 100×100×18 mesh, 180000 k; distances 1 s
+    drop15_16_all_nearNL3               6064 k (3.37% of the mesh)  35 s
+    drop15_16_intermediate_nearNL3      6064 k (3.37% of the mesh)  29 s
+    drop16_17_all_nearH                 7128 k (3.96% of the mesh)  67 s
+    drop16_17_intermediate_nearH        7128 k (3.96% of the mesh)  30 s
+  check: same code on the production mesh vs masks.h5: max rel. err 0.0e+00  PASS
+  [fine] 300×300×54 mesh, 4860000 k; distances 5 s
+    drop15_16_all_nearNL3             157912 k (3.25% of the mesh)  891 s
+    drop15_16_intermediate_nearNL3    157912 k (3.25% of the mesh)  456 s
+    drop16_17_all_nearH               180404 k (3.71% of the mesh)  1134 s
+    drop16_17_intermediate_nearH      180404 k (3.71% of the mesh)  490 s
+    gap H_rings  Δ =  10.0 meV:     328 of  661464 k altered,      0 occupation changed (2 s)
+    gap H_rings  Δ =  30.0 meV:    3026 of  661464 k altered,      0 occupation changed (12 s)
+    gap H_rings  Δ = 100.0 meV:   33812 of  661464 k altered,   4154 occupation changed (133 s)
+    gap NL3      Δ =  10.0 meV:    3992 of  637184 k altered,      0 occupation changed (16 s)
+    gap NL3      Δ =  30.0 meV:   19282 of  637184 k altered,   2904 occupation changed (76 s)
+    gap NL3      Δ = 100.0 meV:  125748 of  637184 k altered,  24592 occupation changed (496 s)
+  per-mask |Δχ_yyy|/|χ_production| at the exp. ω (fine | production):
+    drop15_16_all_nearNL3            0.042|0.039  0.043|0.041  0.048|0.049  0.044|0.043  0.035|0.034  0.089|0.090  0.139|0.142  0.154|0.159
+    drop15_16_intermediate_nearNL3   0.059|0.063  0.047|0.050  0.044|0.047  0.034|0.037  0.025|0.027  0.033|0.036  0.037|0.041  0.033|0.036
+    drop16_17_all_nearH              0.042|0.048  0.029|0.028  0.029|0.030  0.024|0.025  0.018|0.018  0.020|0.024  0.019|0.024  0.023|0.033
+    drop16_17_intermediate_nearH     0.032|0.040  0.021|0.026  0.017|0.022  0.010|0.013  0.005|0.006  0.003|0.004  0.003|0.003  0.009|0.010

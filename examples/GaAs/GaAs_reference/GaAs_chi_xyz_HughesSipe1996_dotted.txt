@@ -1,0 +1,14 @@
+# GaAs |chi^(2)_xyz(-2w;w,w)| from J. L. P. Hughes and J. E. Sipe, PRB 53, 10751 (1996),
+# "Calculation of second-order optical response in semiconductors" -- GaAs figure, dotted line (comparison curve shown in the figure; see paper caption for source)
+# Digitized by eye from the figure image: expect ~±0.03 eV and ~±0.05e-6 esu (~±20 pm/V) error.
+# Energy axis is the fundamental photon energy hw (eV), directly comparable to ωvec in shg_3d notebooks.
+# Unit conversion: chi(SI, m/V) = 4π/(3e4) * chi(esu)  =>  1e-6 esu = 418.88 pm/V
+# columns: hw(eV)  |chi_xyz|(1e-6 esu)  |chi_xyz|(pm/V)
+1.270  2.200  921.5
+1.300  1.900  795.9
+1.350  1.600  670.2
+1.400  1.480  619.9
+1.450  1.420  594.8
+1.550  1.360  569.7
+1.620  1.380  578.1
+1.650  1.420  594.8

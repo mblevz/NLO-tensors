@@ -1,0 +1,95 @@
+# probing_kspace_tools — Task 2 (nodal-line finder + per-k production run)
+# Read by probing_kspace_tools/scripts/task2_*.jl
+
+[model]
+seedname = "../PbTaSe2 DFT outputs/w90data"   # relative to the Photocurrents folder
+trs      = true                               # TRS-symmetrised H(R), as in all SHG runs
+Efermi   = 5.0615183631                       # eV (wannier90.win / Fermi-Energy.txt)
+
+[mirror]
+# σ_h is taken as z → −z through the Pb plane. In the Wannier frame Pb is at z = 0 and Ta at
+# z = −c/2. This equals the Ta-plane mirror (z → c − z) up to a lattice translation, so the
+# mirror sectors and the nodal lines are the same.
+# Wannier-function order: projection lines in this order, atoms of a species in order,
+# orbitals in Wannier90 order, spin (↑, ↓) interleaved.
+projections      = [["Pb", "p", 1], ["Ta", "d", 1], ["Se", "p", 2]]   # [species, l, number of atoms]
+spin_interleaved = true
+center_tol       = 1e-3      # Å, tolerance for matching mirror-image Wannier centres
+n_random_k       = 50        # random k-points per check
+
+[nodal]
+planes       = [0.0, 0.5]    # fractional k3 of the mirror-invariant planes (k_z = 0, π/c)
+window       = 0.6           # eV, band pairs with both energies in E_F ± window
+path_points  = 300           # points per segment for the sector-resolved band plots (step 1)
+# step 2 (nodal-line finder)
+grid         = 400           # n × n grid on each plane (fractional k1, k2 ∈ [0,1): the full BZ)
+keep_tol     = 1e-4          # eV, keep refined points with |E⁺_a − E⁻_b| < keep_tol
+refine_tol   = 1e-6          # eV, stop refining at |E⁺_a − E⁻_b| < refine_tol
+enforced_tol = 0.01          # eV, a crossing is symmetry-enforced (Γ–M, A–L lines, Γ/M/A/L) if
+                             #     ALL sector-band pairs agree to < enforced_tol there; removed
+link_radius  = 2.5           # in grid spacings: points closer than this belong to the same line
+gap_flag     = 0.005         # eV, plan's independent check: grid points with E_{n+1} − E_n < gap_flag
+
+[bian2016]
+# Reference: G. Bian et al., "Topological nodal-line fermions in spin-orbit metal PbTaSe2",
+# Nat. Commun. 7, 10556 (2016). Values transcribed by hand from the paper (Fig. 5 and the text):
+# Verified against the paper by the user, 2026-12-13. Their Figs 4–5 use the (001) surface BZ, where bulk K and H
+# both project onto K̄; the surface cuts K̄–Γ̄ / K̄–M̄ are H–A / H–L at k_z = π/c and K–Γ / K–M at k_z = 0.
+# Crossings there are between Pb-6px/py (electron-like) and Ta-5dxy/dx²−y² (hole-like) bands.
+reference = "G. Bian et al., Nat. Commun. 7, 10556 (2016)"
+orbitals  = "Pb 6px/py x Ta 5dxy/dx2-y2"
+cut_tol   = 1.5       # in grid spacings h: line points this close to a segment count as a cut
+[[bian2016.lines]]
+name   = "NL1"
+plane  = 0.5          # fractional k3 (k_z = π/c)
+centre = "H"
+E_eV   = 0.05         # E − E_F of the nodal point on the cut from K̄ (surface) = H (bulk)
+[[bian2016.lines]]
+name   = "NL2"
+plane  = 0.5
+centre = "H"
+E_eV   = 0.15
+[[bian2016.lines]]
+name   = "NL3"
+plane  = 0.0
+centre = "K"
+E_eV   = 0.03
+
+[distance]
+# step 3: d(k) = distance to the nodal lines (src/nodal_distance.jl, scripts/task2_step3_distance.jl)
+# DECISION D1 (2026-12-13): the primary d(k) ("all") uses ALL σ_h-protected lines found in step 2;
+# per-family distances (NL1, NL2, NL3, H_rings = NL1 ∪ NL2, A_rings, M_arcs, other) are stored too.
+densify      = 0.25          # in grid spacings h: max spacing of the densified line points
+max_join     = 3.0           # in h: consecutive ordered points farther apart are not joined
+bridge_max   = 12.0          # in h: join A_rings ends across a removed symmetry-enforced A–L line
+                             #       if the two ends are mutual nearest and closer than this
+bridge_families = ["A_rings"]
+n_brute      = 2000          # random k for the brute-force test of the KD-tree distance
+# DECISION D3: two controls. (i) the removed symmetry-enforced crossings (Γ–M, A–L, ...);
+# (ii) the H rings (NL1 ∪ NL2) rigidly shifted by random fractional vectors (geometry only); the k3 part of
+#      each shift is a whole number of mesh-layer spacings 1/nkz, so the rings stay between mesh layers
+n_shifted    = 4
+# 2026-12-13: each shifted copy must stay ≥ this far from the real H rings (rejection sampling). The first draw
+# had copies only 0.07–0.11 |b1| away (shiftedH_4: 0.07, i.e. overlapping shells). The largest separation the
+# geometry allows is ≈ 0.205 |b1| (0.1 % of draws reach 0.2), so 0.15 is used: shells up to 0.075 |b1| stay disjoint.
+control_min_sep_b1 = 0.15
+shift_seed   = 11
+# DECISION D2: local band-pair gap E_{n+1} − E_n on the mesh, for the crossing pairs of the families
+gap_pairs    = [[13, 14], [15, 16], [16, 17]]
+# volume fraction vs r: on the production mesh, and in the continuum (uniform random k)
+r_over_b1    = [0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5]
+n_continuum  = 1_000_000
+# DECISION D4: r below r_min_b1 · |b1| is mesh-limited (nearest mesh layer ≈ 0.009 |b1| from a plane)
+r_min_b1     = 0.01
+
+[mesh]
+# Production mesh. DECISION (2026-12-13): keep the half-shifted k_z mesh of the SHG baseline
+# (option a). No mesh point lies on a mirror plane; the nearest layer is 0.5/18·|b3| ≈ 0.018 1/Å
+# ≈ 0.009 |b1| away, so F(r) and the k-masks for r < ~0.01 |b1| are mesh-limited.
+# Revisit with a locally refined slab around the nodal line (option c) if F(r) looks interesting.
+nk    = 100
+nkz   = 18
+shift = [0.0, 0.0, 0.5]
+
+[output]
+dir = "results/task2_nodal_line"          # relative to probing_kspace_tools/

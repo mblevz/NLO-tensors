@@ -1,0 +1,33 @@
+# Task 2 step 4 (production): per-k χ(2) — 2026-12-13T20:14:23.380, git f682e7f-dirty, threads 6
+# config: /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task2_perk.toml (+ /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/configs/task2_nodal_line.toml)
+# model /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/PbTaSe2 DFT outputs/w90data (trs = true), 28 bands, V_cell = 99.6409 Å³, χ prefactor C = 181.603437 pm/V
+# nodal sets from /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step3_distance/distances.h5 (git f682e7f-dirty, 2026-12-13T20:14:14.139): A_rings, H_rings, M_arcs, NL1, NL2, NL3, all, enforced, other, shiftedH_1, shiftedH_2, shiftedH_3, shiftedH_4
+# distance shells (r/|b1|): 0, 0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, ∞ (15 bins)
+
+== production: 100×100×18 (shift (0.0, 0.0, 0.5)), 180000 k, ω = [1.55, 1.503, 1.459, 1.417, 1.378, 1.34, 1.305, 1.204, 1.127, 1.078, 0.5, 2.0] eV ==
+    run: 423.6 s
+    distances = distances.h5 (step 3): max diff 0.0e+00 1/Å  PASS
+    Σ_k per-k terms = TermSum                       rel. err 2.3e-14
+    Σ_bins,pairs binned pair×term (enforced  ) = TermSum   rel. err 6.4e-15
+    Σ_bins,pairs binned pair×term (NL2       ) = TermSum   rel. err 7.8e-15
+    Σ_bins,pairs binned pair×term (A_rings   ) = TermSum   rel. err 6.0e-15
+    Σ_bins,pairs binned pair×term (NL1       ) = TermSum   rel. err 7.1e-15
+    Σ_bins,pairs binned pair×term (NL3       ) = TermSum   rel. err 6.7e-15
+    Σ_bins,pairs binned pair×term (H_rings   ) = TermSum   rel. err 7.9e-15
+    Σ_bins,pairs binned pair×term (shiftedH_1) = TermSum   rel. err 5.2e-15
+    Σ_bins,pairs binned pair×term (all       ) = TermSum   rel. err 7.3e-15
+    per-k pairs (ComplexF32) = per-k terms at 2044 k     rel. err 3.1e-07
+    ω (eV)   χ_yyy (pm/V)                 χ_yxx (pm/V)                 |χ_yyy + χ_yxx| / |χ_yyy|
+    1.550     +41.846   +10.943i     -56.763   +87.412i   2.30e+00
+    1.503     +84.274  -313.554i     -72.783  +395.771i   2.56e-01
+    1.459    -333.848  -530.189i    +356.060  +596.217i   1.11e-01
+    1.417    -847.104   -83.270i    +863.443  +136.773i   6.57e-02
+    1.378    -963.099  +191.058i    +987.971  -136.561i   6.10e-02
+    1.340   -1204.173  +608.610i   +1212.822  -574.018i   2.64e-02
+    1.305   -1570.102 +1322.666i   +1562.148 -1268.781i   2.65e-02
+    1.204    +757.204 +1936.512i    -708.532 -1852.870i   4.65e-02
+    1.127   +1770.159 +1309.912i   -1695.529 -1248.058i   4.40e-02
+    1.078   +1954.020  +826.808i   -1867.240  -789.725i   4.45e-02
+    0.500   -2100.133  -545.158i   +2208.347  +572.873i   5.15e-02
+    2.000    +403.387  +230.220i    -445.321  -244.053i   9.51e-02
+    wrote /Users/morganblevins/MIT Dropbox/Morgan Blevins/Research/_PbTaSe2 papers/2_Nonlinear response paper/Nonlinear response Julia/Photocurrents/probing_kspace_tools/results/task2_nodal_line/step4_perk/perk_100x100x18.h5 (520 MB, 2.2 s)

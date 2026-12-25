@@ -1,0 +1,56 @@
+# probing_kspace_tools — Task 2 step 4: per-k χ(2) production run
+# Read by probing_kspace_tools/scripts/task2_step4_perk.jl
+# Model, E_F, production mesh, distance bins: from the nodal-line config below (one source of truth).
+
+nodal_config = "task2_nodal_line.toml"     # relative to this file
+
+[chi2]
+# Same parameters as the SHG baseline (shg_3d.ipynb, "SHG results_MGB/with gen deriv/EF 50615 TRS").
+comps   = [[2, 2, 2], [2, 1, 1]]           # χ_yyy (target), χ_yxx (D3h: χ_yyy = −χ_yxx after the k-sum)
+eps     = 0.03                             # eV, ω → ω + i·eps
+eta     = 0.10                             # eV, η-regularisation of 1/ω_nm
+eps_omega = 1e-4                           # eV
+eps_res   = 1e-4                           # eV
+scissor   = 0.0
+scissor_bands = 4
+# photon energies (eV): the 10 experimental energies (1.550 … 1.078) and, DECISION D7, 0.5 and 2.0 eV
+omega = [1.550, 1.503, 1.459, 1.417, 1.378, 1.340, 1.305, 1.204, 1.127, 1.078, 0.5, 2.0]
+
+[validation]
+# DECISION D8: the instrumented production code path must reproduce the stored baseline to < tol.
+stored   = "examples/PbTaSe2/shg/SHG results_MGB/with gen deriv/EF 50615 TRS/shg_results_30x30x12.txt_2026-12-02_11-43-01.txt"  # relative to Photocurrents
+mesh     = [30, 30, 12]
+shift    = [0.0, 0.0, 0.5]
+omega_grid = [0.01, 3.0, 200]              # the stored file's grid: range(0.01, 3.0; length=200)
+omega_stride = 10                          # full instrumented run (all accumulators) on every 10th ω
+tol      = 1e-10
+
+[production]
+# Per-k terms are stored for every k-point (ComplexF32, both components).
+# Band-pair × term sums are accumulated in distance bins (edges: [distance].r_over_b1 of the nodal
+# config, plus 0 and ∞) for these sets; this gives the pair/term content of every distance shell exactly.
+binned_sets = ["all", "H_rings", "NL1", "NL2", "NL3", "A_rings", "enforced", "shiftedH_1"]
+# DECISION D6 (amended, see README): per-k band-pair data only for k within perk_pairs_r_b1·|b1| of
+# perk_pairs_set, component yyy, ComplexF32. (Within 0.1|b1| of all lines this would be ~120 000 k-points,
+# ~18 GB; the binned sums above carry the pair information for every shell instead.)
+perk_pairs_set  = "all"
+perk_pairs_r_b1 = 0.01
+perk_pairs_comps = [[2, 2, 2]]
+
+# DECISION D5: sensitivity runs on a 50×50×18 mesh (same k_z layers as the production mesh), each with
+# per-k terms and binned pair × term sums for the sets below. "ref" is the baseline at 50×50×18, so
+# the η and E_F changes are compared at the same mesh.
+[sensitivity]
+mesh        = [50, 50, 18]
+binned_sets = ["all", "H_rings", "NL3", "shiftedH_1"]
+[[sensitivity.runs]]
+name = "ref"
+[[sensitivity.runs]]
+name = "eta0.05"
+eta  = 0.05
+[[sensitivity.runs]]
+name = "EF+0.05"
+dEfermi = 0.05
+
+[output]
+dir = "results/task2_nodal_line/step4_perk"   # relative to probing_kspace_tools/

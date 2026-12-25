@@ -1,0 +1,12 @@
+H_rings  (16,17) none  δ= 0 meV: local-min gap min 0.002  median 0.007  max 0.018 meV
+H_rings  (16,17) stag  δ=20 meV: local-min gap min 0.004  median 0.278  max 0.492 meV
+H_rings  (16,17) stag  δ=50 meV: local-min gap min 0.013  median 0.691  max 1.229 meV
+H_rings  (16,17) unif  δ=50 meV: local-min gap min 0.002  median 0.008  max 0.026 meV
+NL3      (15,16) none  δ= 0 meV: local-min gap min 0.002  median 0.009  max 0.102 meV
+NL3      (15,16) stag  δ=20 meV: local-min gap min 0.002  median 0.203  max 0.313 meV
+NL3      (15,16) stag  δ=50 meV: local-min gap min 0.012  median 0.518  max 0.794 meV
+NL3      (15,16) unif  δ=50 meV: local-min gap min 0.002  median 0.013  max 0.174 meV
+A_rings  (15,16) none  δ= 0 meV: local-min gap min 0.001  median 0.004  max 0.012 meV
+A_rings  (15,16) stag  δ=20 meV: local-min gap min 0.018  median 1.271  max 3.040 meV
+A_rings  (15,16) stag  δ=50 meV: local-min gap min 0.007  median 5.712  max 7.411 meV
+A_rings  (15,16) unif  δ=50 meV: local-min gap min 0.001  median 0.004  max 0.012 meV

@@ -1,0 +1,46 @@
+# GaAs eps2(omega), J. L. P. Hughes and J. E. Sipe, PRB 53, 10751 (1996), Fig. 2 (solid line, calculated)
+# Digitized by eye from the figure image: expect ~±0.05 eV and ~±1 in eps2.
+# Their calculation: LDA + scissor, full wavefunctions, energy bins of 0.05 eV (no Lorentzian broadening),
+# so peaks are sharper than a 0.05 eV Lorentzian calculation. The E2 peak (~5.38 eV) runs off the top
+# of the figure; it is recorded here as 50 (a lower bound).
+# columns: E(eV)  eps2
+1.50  0.0
+1.55  0.8
+1.60  1.0
+2.00  1.5
+2.50  2.5
+2.80  3.5
+3.00  5.0
+3.15  8.0
+3.25  13.0
+3.30  15.5
+3.40  14.0
+3.50  16.0
+3.60  18.0
+3.70  15.0
+3.90  13.5
+4.20  12.0
+4.50  11.0
+4.70  11.5
+4.90  15.0
+5.10  20.0
+5.20  27.0
+5.30  40.0
+5.38  50.0
+5.45  40.0
+5.60  28.0
+5.80  22.0
+6.00  19.0
+6.20  17.0
+6.40  15.0
+6.60  13.5
+6.75  13.0
+6.85  16.0
+6.95  11.0
+7.20  8.5
+7.50  7.0
+8.00  5.0
+8.50  3.5
+9.00  2.5
+9.50  2.0
+10.00 2.0
